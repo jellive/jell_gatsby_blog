@@ -1662,14 +1662,14 @@ pre[class*='language-'] {
 /* Responsive breakpoints for images */
 @media screen and (max-width: 720px) {
   .blog-post-content img {
-    max-width: calc(100vw - 2rem);
+    max-width: 100%;
     margin: 1.5rem 1rem;
   }
 }
 
 @media screen and (max-width: 559px) {
   .blog-post-content img {
-    max-width: calc(100vw - 1rem);
+    max-width: 100%;
     margin: 1rem 0.5rem;
   }
 }
