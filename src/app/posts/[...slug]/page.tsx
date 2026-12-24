@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getAllPosts, getPostBySlug } from '@/lib/markdown'
+import { markdownToPlainText, truncate } from '@/lib/plain-text'
 import { siteConfig } from '@/lib/config'
 import type { Metadata } from 'next'
 import PostContent from '@/components/PostContent'
@@ -43,11 +44,7 @@ export async function generateMetadata({
   }
 
   const postUrl = `${siteConfig.siteUrl}/posts/${resolvedParams.slug.join('/')}`
-  const description = post.content.substring(0, 160).replace(/\n/g, ' ').trim()
-  const excerpt =
-    description.length > 155
-      ? description.substring(0, 155) + '...'
-      : description
+  const excerpt = truncate(markdownToPlainText(post.content), 155)
 
   return {
     // Raw title — layout.tsx's metadata.title.template appends sitename.
@@ -105,11 +102,7 @@ export default async function PostPage({ params }: PostPageProps) {
   }
 
   const postUrl = `${siteConfig.siteUrl}/posts/${decodedSlug}`
-  const description = post.content.substring(0, 160).replace(/\n/g, ' ').trim()
-  const excerpt =
-    description.length > 155
-      ? description.substring(0, 155) + '...'
-      : description
+  const excerpt = truncate(markdownToPlainText(post.content), 155)
 
   return (
     <>
