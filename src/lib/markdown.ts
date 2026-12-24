@@ -12,6 +12,7 @@ import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeStringify from 'rehype-stringify'
 import { glob } from 'glob'
+import { normalizePostDate } from './post-date'
 import { safeExtractHeadingText, sanitizeId } from './security-utils'
 
 export interface PostFrontMatter {
@@ -365,7 +366,9 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
   // Ensure frontMatter has all required properties with defaults
   const safeFrontMatter: PostFrontMatter = {
     category: frontMatter?.category || 'Uncategorized',
-    date: frontMatter?.date || new Date().toISOString().split('T')[0],
+    date: normalizePostDate(
+      frontMatter?.date || new Date().toISOString().split('T')[0]
+    ),
     title: frontMatter?.title || path.basename(filePath, '.md'),
     tags: Array.isArray(frontMatter?.tags)
       ? frontMatter.tags.filter(Boolean)
