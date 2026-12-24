@@ -151,8 +151,7 @@
     "minimatch@^9": ">=11.0.8 <12.0.0",
     "minimatch@^10": ">=11.0.8 <12.0.0",
     "katex": ">=0.18.2 <0.18.3",
-    "@joshwooding/vite-plugin-react-docgen-typescript": {
-      "glob": ">=14.0.6 <15.0.0"
-    }
+    "glob@^10": ">=14.0.6 <15.0.0",
+    "glob@^13": ">=14.0.6 <15.0.0"
   }
 }
