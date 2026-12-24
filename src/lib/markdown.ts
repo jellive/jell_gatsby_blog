@@ -142,7 +142,7 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
     .use(rehypeAutolinkHeadings, {
       behavior: 'wrap', // Wrap content in anchor
       properties: {
-        className: 'heading-anchor',
+        className: ['heading-anchor'],
       },
     })
     .use(rehypeStringify, { allowDangerousHtml: true })
