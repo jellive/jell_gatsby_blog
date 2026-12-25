@@ -214,17 +214,22 @@ export default function SocialShare({
                   data-testid={`share-${name.toLowerCase()}`}
                 >
                   <Button
+                    asChild
                     variant="outline"
                     size="sm"
                     className={cn(
-                      'h-10 w-full justify-start gap-2',
+                      'h-10 min-h-[inherit] w-full justify-start gap-2',
                       'border-border/50 hover:border-border',
                       'transition-all duration-200 hover:scale-105',
                       className
                     )}
                   >
-                    <Fa icon={icon} className="text-sm" />
-                    <span className="truncate text-sm font-medium">{name}</span>
+                    <span>
+                      <Fa icon={icon} className="text-sm" />
+                      <span className="truncate text-sm font-medium">
+                        {name}
+                      </span>
+                    </span>
                   </Button>
                 </ShareComponent>
               )
