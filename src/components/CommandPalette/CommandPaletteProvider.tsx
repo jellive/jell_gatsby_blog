@@ -1,16 +1,15 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import type { PostData } from '@/lib/markdown'
-import CommandPalette from './index'
+import CommandPalette, { type SearchablePost } from './index'
 
 interface CommandPaletteContextType {
   isOpen: boolean
   openPalette: () => void
   closePalette: () => void
   togglePalette: () => void
-  allPosts: PostData[]
-  setAllPosts: (posts: PostData[]) => void
+  allPosts: SearchablePost[]
+  setAllPosts: (posts: SearchablePost[]) => void
 }
 
 const CommandPaletteContext = createContext<
@@ -44,7 +43,8 @@ export function CommandPaletteProvider({
   children,
 }: CommandPaletteProviderProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [allPosts, setAllPosts] = useState<PostData[]>([])
+  const [allPosts, setAllPosts] = useState<SearchablePost[]>([])
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const openPalette = () => setIsOpen(true)
   const closePalette = () => setIsOpen(false)
@@ -69,6 +69,25 @@ export function CommandPaletteProvider({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isOpen])
 
+  // 글 목록은 팔레트를 처음 열 때 받는다. 실패하면 다음에 열 때 다시 받는다.
+  useEffect(() => {
+    if (!isOpen || allPosts.length > 0) return
+
+    fetch('/search-index.json')
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return response.json() as Promise<SearchablePost[]>
+      })
+      .then(posts => {
+        setAllPosts(posts)
+        setLoadFailed(false)
+      })
+      .catch(error => {
+        console.error('Failed to load search index:', error)
+        setLoadFailed(true)
+      })
+  }, [isOpen, allPosts.length])
+
   const value: CommandPaletteContextType = {
     isOpen,
     openPalette,
@@ -84,6 +103,7 @@ export function CommandPaletteProvider({
       {/* Global Command Palette */}
       <CommandPalette
         allPosts={allPosts}
+        loadFailed={loadFailed}
         isOpen={isOpen}
         onOpenChange={setIsOpen}
       />

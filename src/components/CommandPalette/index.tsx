@@ -25,8 +25,11 @@ import {
 import { Badge } from '@/components/ui/badge'
 import type { PostData } from '@/lib/markdown'
 
+export type SearchablePost = Pick<PostData, 'slug' | 'frontMatter' | 'content'>
+
 interface CommandPaletteProps {
-  allPosts: PostData[]
+  allPosts: SearchablePost[]
+  loadFailed: boolean
   isOpen: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -38,6 +41,7 @@ interface RecentSearch {
 
 export default function CommandPalette({
   allPosts,
+  loadFailed,
   isOpen,
   onOpenChange,
 }: CommandPaletteProps) {
@@ -111,7 +115,7 @@ export default function CommandPalette({
       : []
 
   // Get popular posts (posts with more content/tags as proxy for popularity)
-  const popularPosts = allPosts
+  const popularPosts = [...allPosts]
     .sort((a, b) => {
       const aScore = a.content.length + a.frontMatter.tags.length * 100
       const bScore = b.content.length + b.frontMatter.tags.length * 100
@@ -138,7 +142,7 @@ export default function CommandPalette({
     })
     .slice(0, 8)
 
-  const handleSelectPost = (post: PostData) => {
+  const handleSelectPost = (post: SearchablePost) => {
     saveSearch(searchValue)
     onOpenChange(false)
     setSearchValue('')
@@ -153,11 +157,7 @@ export default function CommandPalette({
   }
 
   const handleSelectCategory = (category: string) => {
-    saveSearch(category)
-    onOpenChange(false)
-    setSearchValue('')
-    // Navigate to homepage and apply category filter (if implemented)
-    router.push(`/?category=${encodeURIComponent(category)}`)
+    setSearchValue(category)
   }
 
   const handleRecentSearch = (query: string) => {
@@ -173,7 +173,12 @@ export default function CommandPalette({
   }
 
   return (
-    <CommandDialog open={isOpen} onOpenChange={onOpenChange}>
+    // 아래에서 직접 거른다. cmdk 의 필터는 제목이 아니라 value(slug)를 본다.
+    <CommandDialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      shouldFilter={false}
+    >
       <CommandInput
         placeholder="포스트, 태그, 카테고리 검색..."
         value={searchValue}
@@ -182,22 +187,35 @@ export default function CommandPalette({
       />
 
       <CommandList className="max-h-[400px]">
-        {/* Empty State */}
-        {searchValue.length >= 2 && filteredPosts.length === 0 && (
-          <CommandEmpty>
-            <div className="flex flex-col items-center gap-3 py-6">
-              <Fa icon={faSearch} className="text-2xl text-muted-foreground" />
-              <div className="text-center">
-                <p className="text-sm font-medium text-foreground">
-                  &quot;{searchValue}&quot;에 대한 검색 결과가 없습니다
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  다른 키워드로 검색해보세요
-                </p>
-              </div>
-            </div>
-          </CommandEmpty>
+        {allPosts.length === 0 && (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            {loadFailed
+              ? '글 목록을 불러오지 못했습니다. 닫았다가 다시 열어 주세요.'
+              : '글 목록을 불러오는 중입니다...'}
+          </p>
         )}
+
+        {/* Empty State */}
+        {allPosts.length > 0 &&
+          searchValue.length >= 2 &&
+          filteredPosts.length === 0 && (
+            <CommandEmpty>
+              <div className="flex flex-col items-center gap-3 py-6">
+                <Fa
+                  icon={faSearch}
+                  className="text-2xl text-muted-foreground"
+                />
+                <div className="text-center">
+                  <p className="text-sm font-medium text-foreground">
+                    &quot;{searchValue}&quot;에 대한 검색 결과가 없습니다
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    다른 키워드로 검색해보세요
+                  </p>
+                </div>
+              </div>
+            </CommandEmpty>
+          )}
 
         {/* Search Results - Posts */}
         {searchValue.length >= 2 && filteredPosts.length > 0 && (
@@ -271,7 +289,7 @@ export default function CommandPalette({
         )}
 
         {/* Popular Posts */}
-        {searchValue.length === 0 && (
+        {allPosts.length > 0 && searchValue.length === 0 && (
           <>
             <CommandGroup heading="인기 포스트">
               {popularPosts.map(post => (
@@ -306,7 +324,7 @@ export default function CommandPalette({
         )}
 
         {/* Categories */}
-        {searchValue.length === 0 && (
+        {allPosts.length > 0 && searchValue.length === 0 && (
           <>
             <CommandGroup heading="카테고리">
               {allCategories.map(category => (
@@ -333,7 +351,7 @@ export default function CommandPalette({
         )}
 
         {/* Popular Tags */}
-        {searchValue.length === 0 && (
+        {allPosts.length > 0 && searchValue.length === 0 && (
           <CommandGroup heading="인기 태그">
             {allTags.map(tag => (
               <CommandItem

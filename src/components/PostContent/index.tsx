@@ -256,7 +256,7 @@ export default function PostContent({ post, slug }: PostContentProps) {
   const isTableOfContents = post.tableOfContents && post.tableOfContents !== ''
 
   const postUrl = `${siteConfig.siteUrl}/posts/${slug}`
-  const postExcerpt = post.content.substring(0, 160).replace(/\n/g, ' ').trim()
+  const postExcerpt = post.excerpt
 
   return (
     <>
