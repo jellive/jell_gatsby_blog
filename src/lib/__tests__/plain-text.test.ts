@@ -27,6 +27,10 @@ describe('markdownToPlainText', () => {
     expect(markdownToPlainText(markdown)).toBe(text)
   })
 
+  it('겹쳐 쓴 태그를 걷어 낸 자리에 새 태그가 남지 않는다', () => {
+    expect(markdownToPlainText('<<b>script>글<<b>/script>')).toBe('글')
+  })
+
   it('실제 글 앞부분에 마크다운 기호가 남지 않고, 비지도 않는다', () => {
     const files = globSync(`${POSTS}/**/*.md`)
     expect(files.length).toBeGreaterThan(80)
