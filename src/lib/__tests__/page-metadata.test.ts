@@ -176,7 +176,7 @@ describe('Page Metadata Optimization', () => {
       const postPageContent = fs.readFileSync(postPagePath, 'utf-8')
 
       // Should truncate description (155-160 chars recommended)
-      expect(postPageContent).toMatch(/substring|slice|substr/)
+      expect(postPageContent).toMatch(/truncate\([^\n]*, 155\)/)
     })
   })
 

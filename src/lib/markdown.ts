@@ -12,6 +12,8 @@ import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeStringify from 'rehype-stringify'
 import { glob } from 'glob'
+import { markdownToPlainText } from './plain-text'
+import { normalizePostDate } from './post-date'
 import { safeExtractHeadingText, sanitizeId } from './security-utils'
 
 export interface PostFrontMatter {
@@ -142,7 +144,7 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
     .use(rehypeAutolinkHeadings, {
       behavior: 'wrap', // Wrap content in anchor
       properties: {
-        className: 'heading-anchor',
+        className: ['heading-anchor'],
       },
     })
     .use(rehypeStringify, { allowDangerousHtml: true })
@@ -329,16 +331,7 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
   })
 
   // Generate excerpt from content (first 160 characters of plain text)
-  // Remove TOC related content before generating excerpt
-  const plainTextContent = content
-    .replace(/```toc[\s\S]*?```/g, '') // Remove TOC code blocks
-    .replace(/^#{1,6}\s*(목차|Table of contents|Table Of Contents)\s*$/gim, '') // Remove TOC headings
-    .replace(/#{1,6}\s+/g, '') // Remove other headings
-    .replace(/\*\*(.+?)\*\*/g, '$1') // Remove bold formatting
-    .replace(/\*(.+?)\*/g, '$1') // Remove italic formatting
-    .replace(/\s+/g, ' ') // Normalize whitespace
-    .trim()
-  const excerpt = plainTextContent.substring(0, 160).replace(/\n/g, ' ').trim()
+  const excerpt = markdownToPlainText(content).substring(0, 160).trim()
 
   // Determine if this is a draft file and generate slug
   const isDraft = filePath.includes('_drafts')
@@ -365,7 +358,9 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
   // Ensure frontMatter has all required properties with defaults
   const safeFrontMatter: PostFrontMatter = {
     category: frontMatter?.category || 'Uncategorized',
-    date: frontMatter?.date || new Date().toISOString().split('T')[0],
+    date: normalizePostDate(
+      frontMatter?.date || new Date().toISOString().split('T')[0]
+    ),
     title: frontMatter?.title || path.basename(filePath, '.md'),
     tags: Array.isArray(frontMatter?.tags)
       ? frontMatter.tags.filter(Boolean)

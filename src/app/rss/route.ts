@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getAllPosts } from '@/lib/markdown'
+import { markdownToPlainText, truncate } from '@/lib/plain-text'
 import { siteConfig } from '@/lib/config'
 
 export const dynamic = 'force-static'
@@ -55,14 +56,7 @@ export async function GET() {
       .map(post => {
         const postUrl = `${siteConfig.siteUrl}/posts/${post.slug}`
         const pubDate = new Date(post.frontMatter.date).toUTCString()
-        const description = post.content
-          .replace(/<[^>]*>/g, '')
-          .substring(0, 300)
-          .trim()
-        const excerpt =
-          description.length > 295
-            ? description.substring(0, 295) + '...'
-            : description
+        const excerpt = truncate(markdownToPlainText(post.content), 295)
 
         return `    <item>
       <title>${escapeXml(post.frontMatter.title)}</title>
