@@ -54,12 +54,35 @@ const contrastRatio = (text: Locator): Promise<number> =>
     )
   })
 
-const horizontalOverflow = (page: Page) =>
-  page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth
-  )
+/**
+ * 화면 옆으로 나가 잘린 요소. body 가 넘친 부분을 잘라내서(overflow-x: clip) 페이지의
+ * 스크롤 폭으로는 알 수 없다. 자기 안에서 옆으로 스크롤되는 상자의 내용은 뺀다.
+ */
+const cutOffAtTheSides = (page: Page) =>
+  page.evaluate(() => {
+    const width = document.documentElement.clientWidth
+    const insideOwnBox = (el: Element) => {
+      for (
+        let parent = el.parentElement;
+        parent && parent !== document.body;
+        parent = parent.parentElement
+      ) {
+        if (getComputedStyle(parent).overflowX !== 'visible') return true
+      }
+      return false
+    }
+    return [...document.body.querySelectorAll('*')]
+      .filter(el => {
+        const { left, right, width: own, height } = el.getBoundingClientRect()
+        return (
+          own > 0 &&
+          height > 0 &&
+          (left < -1 || right > width + 1) &&
+          !insideOwnBox(el)
+        )
+      })
+      .map(el => `${el.tagName} ${el.getAttribute('aria-label') ?? ''}`.trim())
+  })
 
 test.describe('Accessibility', () => {
   test('skip link takes the keyboard past the header', async ({ page }) => {
@@ -170,14 +193,40 @@ test.describe('Accessibility on a phone', () => {
   for (const [name, url] of Object.entries(PAGES)) {
     test(`${name} page fits the screen width`, async ({ page }) => {
       await openPage(page, url)
-      expect(await horizontalOverflow(page)).toBe(0)
+      expect(await cutOffAtTheSides(page)).toEqual([])
     })
   }
 
   test('a post with code blocks fits the screen width', async ({ page }) => {
     await openPost(page, ARTICLE)
-    expect(await horizontalOverflow(page)).toBe(0)
+    expect(await cutOffAtTheSides(page)).toEqual([])
   })
+
+  for (const width of [320, 360, 390, 430]) {
+    test(`the header holds its title and buttons at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 667 })
+      await openPage(page, '/')
+      await page.evaluate(() => document.fonts.ready)
+
+      const outside = await page.getByRole('banner').evaluate(header => {
+        const box = header.getBoundingClientRect()
+        return [...header.querySelectorAll('h1, img, button')]
+          .filter(el => {
+            const { left, right, top, bottom } = el.getBoundingClientRect()
+            return (
+              left < box.left ||
+              right > box.right ||
+              top < box.top ||
+              bottom > box.bottom
+            )
+          })
+          .map(el => el.getAttribute('aria-label') ?? el.tagName)
+      })
+      expect(outside).toEqual([])
+    })
+  }
 
   test('readers can zoom in', async ({ page }) => {
     await openPage(page, '/')

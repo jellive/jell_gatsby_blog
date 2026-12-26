@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome'
@@ -91,7 +92,7 @@ const Header: React.FC<HeaderProps> = ({ siteTitle }) => {
               aria-label={`${siteTitle} 홈페이지로 이동`}
               className="group flex items-center gap-3"
             >
-              <div className="border-border/60 group-hover:border-primary/40 relative overflow-hidden rounded-full border transition-all duration-200">
+              <div className="border-border/60 group-hover:border-primary/40 relative shrink-0 overflow-hidden rounded-full border transition-all duration-200 max-[339px]:hidden">
                 <img
                   src="https://avatars.githubusercontent.com/u/7909227?v=4"
                   alt="Jell의 프로필 이미지"
@@ -101,7 +102,7 @@ const Header: React.FC<HeaderProps> = ({ siteTitle }) => {
                   crossOrigin="anonymous"
                 />
               </div>
-              <h1 className="font-heading text-lg font-bold tracking-tight text-foreground transition-colors duration-200 group-hover:text-primary md:text-xl">
+              <h1 className="break-keep font-heading text-base font-bold leading-5 tracking-tight text-foreground transition-colors duration-200 group-hover:text-primary sm:text-lg sm:leading-7 md:text-xl">
                 {siteTitle}
               </h1>
             </Link>

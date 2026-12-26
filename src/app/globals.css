@@ -1106,6 +1106,23 @@ a:active {
 }
 
 @media screen and (max-width: 559px) {
+  /* 제목과 버튼 네 개가 휴대폰 폭에 들어가도록 빈칸을 없앤다 */
+  #Header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #Header > div {
+    width: 100%;
+  }
+
+  #nav {
+    margin-right: 0;
+  }
+
+  #nav li {
+    margin-left: 0;
+  }
+
   #nav li svg {
     font-size: 1rem;
   }
