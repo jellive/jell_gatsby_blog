@@ -215,6 +215,22 @@ test.describe('Blog Post Features', () => {
   })
 })
 
+test.describe('Blog Post on a small screen', () => {
+  for (const width of [390, 800]) {
+    test(`the post is drawn the way the server sent it at ${width}px`, async ({
+      page,
+    }) => {
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      await page.setViewportSize({ width, height: 844 })
+
+      await openPost(page, ARTICLE)
+
+      expect(errors).toEqual([])
+    })
+  }
+})
+
 test.describe('Blog Post dates for a reader abroad', () => {
   test.use({ timezoneId: 'America/New_York' })
 
