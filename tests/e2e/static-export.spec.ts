@@ -55,6 +55,7 @@ const parseHtml = (page: Page, file: string) =>
     return {
       title: doc.title,
       heading: doc.querySelector('#main-content h1')?.textContent ?? '',
+      main: doc.querySelector('#main-content')?.textContent ?? '',
       body: doc.querySelector('[data-testid="post-body"]')?.textContent ?? '',
       canonical: all('link[rel="canonical"]', 'href'),
       languages: all('link[rel="alternate"][hreflang]', 'href'),
@@ -271,6 +272,7 @@ test.describe('Static export', () => {
   test('404.html tells the reader the page was not found', async ({ page }) => {
     const parsed = await parseHtml(page, '404.html')
     expect(parsed.heading).toBe('404')
+    expect(parsed.main).toContain('페이지를 찾을 수 없습니다')
     expect(parsed.robots).toContain('noindex')
   })
 })

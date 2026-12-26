@@ -62,10 +62,10 @@ test.describe('URL Routing', () => {
   }) => {
     await openPage(page, '/')
     const links = visiblePosts(page).getByRole('link')
+    await expect(links).not.toHaveCount(0)
     const addresses = await links.evaluateAll(elements =>
       elements.map(el => el.getAttribute('href') ?? '')
     )
-    expect(addresses.length).toBeGreaterThan(0)
     for (const address of addresses) {
       expect(address).toMatch(/^\/posts\/.+\/\d{4}\/\d{2}\/\d{2}\/[^/]+$/)
     }
