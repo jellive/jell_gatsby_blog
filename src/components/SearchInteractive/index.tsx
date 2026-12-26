@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import type React from 'react'
+import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome'
 import {
@@ -355,7 +356,7 @@ export default function SearchInteractive({
                       {searchResults.categories.map(category => (
                         <Link
                           key={category.name}
-                          href={`/?category=${encodeURIComponent(category.name)}`}
+                          href={`/tags/${encodeURIComponent(category.name)}`}
                         >
                           <Card
                             className={cn(
@@ -484,7 +485,7 @@ export default function SearchInteractive({
                   {searchResults.categories.map(category => (
                     <Link
                       key={category.name}
-                      href={`/?category=${encodeURIComponent(category.name)}`}
+                      href={`/tags/${encodeURIComponent(category.name)}`}
                     >
                       <Card
                         className={cn(
