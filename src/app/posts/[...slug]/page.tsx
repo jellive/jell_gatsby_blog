@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { getAllPosts, getPostBySlug } from '@/lib/markdown'
 import { markdownToPlainText, truncate } from '@/lib/plain-text'
 import { siteConfig } from '@/lib/config'
+import { pageAlternates } from '@/lib/page-alternates'
 import type { Metadata } from 'next'
 import PostContent from '@/components/PostContent'
 import StructuredData from '@/components/StructuredData'
@@ -74,9 +75,7 @@ export async function generateMetadata({
       creator: '@jellive',
       site: '@jellive',
     },
-    alternates: {
-      canonical: postUrl,
-    },
+    alternates: pageAlternates(postUrl),
     category: post.frontMatter.category,
   }
 }

@@ -1,11 +1,14 @@
 import TagsInteractive from '@/components/TagsInteractive'
 import type { Metadata } from 'next'
 import type { PostData } from '@/lib/markdown'
+import { siteConfig } from '@/lib/config'
+import { pageAlternates } from '@/lib/page-alternates'
 
 export const metadata: Metadata = {
   // Raw title — layout.tsx's metadata.title.template appends sitename.
   title: 'Tags',
   description: '블로그의 모든 태그를 확인해보세요.',
+  alternates: pageAlternates(`${siteConfig.siteUrl}/tags`),
 }
 
 interface TagGroup {

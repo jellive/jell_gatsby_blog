@@ -3,6 +3,7 @@ import { getAllTags, getPostsByTag } from '@/lib/markdown'
 import PostListWithPagination from '@/components/PostListWithPagination'
 import type { Metadata } from 'next'
 import { siteConfig } from '@/lib/config'
+import { pageAlternates } from '@/lib/page-alternates'
 
 interface TagPageProps {
   params: Promise<{
@@ -48,9 +49,9 @@ export async function generateMetadata({
       creator: '@jellive',
       site: '@jellive',
     },
-    alternates: {
-      canonical: `${siteConfig.siteUrl}/tags/${resolvedParams.tag}`,
-    },
+    alternates: pageAlternates(
+      `${siteConfig.siteUrl}/tags/${resolvedParams.tag}`
+    ),
   }
 }
 

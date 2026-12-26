@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import dynamic from 'next/dynamic'
 import Script from 'next/script'
 import { siteConfig } from '@/lib/config'
+import { pageAlternates } from '@/lib/page-alternates'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { ClientProviders } from '@/components/ClientProviders'
@@ -33,21 +34,7 @@ export const metadata: Metadata = {
   creator: siteConfig.author,
   publisher: siteConfig.author,
   metadataBase: new URL(siteConfig.siteUrl),
-  alternates: {
-    canonical: siteConfig.siteUrl,
-    languages: {
-      'ko-KR': siteConfig.siteUrl,
-      'x-default': siteConfig.siteUrl,
-    },
-    // ★피드는 `/rss` 에 4년 전부터 있었는데 **아무도 못 찾았다** — 이 링크 태그가 없으면
-    //   RSS 리더·아그리게이터가 원리적으로 자동 발견을 못 한다(2026-09-19 실측:
-    //   /rss.xml·/feed·/atom.xml 전부 404, head 에 alternate 태그 0건).
-    types: {
-      'application/rss+xml': [
-        { url: `${siteConfig.siteUrl}/rss.xml`, title: siteConfig.title },
-      ],
-    },
-  },
+  alternates: pageAlternates(siteConfig.siteUrl),
   openGraph: {
     title: siteConfig.title,
     description: siteConfig.description,
