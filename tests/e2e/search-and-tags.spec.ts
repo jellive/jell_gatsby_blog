@@ -1,301 +1,193 @@
-import { test, expect } from '@playwright/test'
-import { createSafeNavigation, NavigationPatterns } from './utils/navigation'
+import type { Page } from '@playwright/test'
+import { test, expect } from './utils/fixtures'
+import {
+  openPage,
+  pageHeading,
+  postTitles,
+  visiblePosts,
+} from './utils/navigation'
+import { ARTICLE, allTags, devPosts, postsWithTag } from './utils/posts'
 
-test.describe('Search and Tags', () => {
-  test('search page loads correctly', async ({ page }) => {
-    await NavigationPatterns.goSearch(page)
+const KOREAN_TAG = '마이그레이션'
 
-    // Check search page elements
-    await expect(page).toHaveTitle(/Search/)
-    await expect(page.locator('input[type="search"]')).toBeVisible()
-    await expect(page.locator('[data-testid="search-input"]')).toBeVisible()
+const titlesOf = (posts: typeof devPosts) => posts.map(p => p.title).sort()
 
-    // Check search results container exists
-    await expect(page.locator('[data-testid="search-results"]')).toBeVisible()
+/** 태그 목록의 숫자는 태그만 센다. 이름이 같은 카테고리의 글은 빠진다 */
+const taggedOnly = (tag: string) =>
+  devPosts.filter(post => post.tags.includes(tag)).length
+
+const shownTitles = async (page: Page) => (await postTitles(page)).sort()
+
+test.describe('Search', () => {
+  test.beforeEach(async ({ page }) => {
+    await openPage(page, '/search')
   })
 
-  test('search functionality works', async ({ page }) => {
-    await NavigationPatterns.goSearch(page)
+  test('search page starts with every post and a focused input', async ({
+    page,
+  }) => {
+    await expect(page).toHaveTitle(/^Search \|/)
+    await expect(pageHeading(page)).toHaveText('Search')
+    await expect(page.getByTestId('search-input')).toBeFocused()
 
-    const searchInput = page.locator('[data-testid="search-input"]')
-
-    // Test search with common Korean terms
-    const searchTerms = ['개발', 'javascript', 'gatsby', '블로그']
-
-    for (const term of searchTerms) {
-      await searchInput.fill(term)
-
-      // Wait for search results to update
-      await page.waitForTimeout(1000)
-
-      // Check if results are displayed
-      const results = page.locator('[data-testid="search-result-item"]')
-      const resultCount = await results.count()
-
-      if (resultCount > 0) {
-        // Verify search results contain the search term
-        const firstResult = results.first()
-        await expect(firstResult).toBeVisible()
-
-        // Check that result links work
-        const resultLink = firstResult.locator('a').first()
-        if (await resultLink.isVisible()) {
-          const href = await resultLink.getAttribute('href')
-          expect(href).toMatch(/^\/posts\//)
-        }
-      }
-
-      // Clear search for next term
-      await searchInput.clear()
-    }
+    await expect(page.getByTestId('search-results')).toContainText(
+      'Showing all posts'
+    )
+    await expect(visiblePosts(page)).toHaveCount(devPosts.length)
   })
 
-  test('search filters work', async ({ page }) => {
-    await NavigationPatterns.goSearch(page)
-
-    // Check for search filters (category, tag filters)
-    const categoryFilter = page.locator('[data-testid="category-filter"]')
-    const tagFilter = page.locator('[data-testid="tag-filter"]')
-
-    if (await categoryFilter.isVisible()) {
-      // Test category filtering
-      const categoryOptions = categoryFilter.locator('option')
-      const optionCount = await categoryOptions.count()
-
-      if (optionCount > 1) {
-        // Select a category
-        await categoryFilter.selectOption({ index: 1 })
-        await page.waitForTimeout(500)
-
-        // Check that results are filtered
-        const filteredResults = page.locator(
-          '[data-testid="search-result-item"]'
-        )
-        if ((await filteredResults.count()) > 0) {
-          // Verify results match the selected category
-          const firstResult = filteredResults.first()
-          await expect(firstResult).toBeVisible()
-        }
-      }
-    }
-  })
-
-  test('tags page loads correctly', async ({ page }) => {
-    try {
-      await NavigationPatterns.goTags(page)
-
-      // Check tags page elements
-      await expect(page).toHaveTitle(/Tags/)
-
-      // Use specific selectors to avoid strict mode violation
-      await expect(page.locator('h1:has-text("All Tags")')).toBeVisible()
-
-      // Check that tag cloud or tag list is displayed
-      await expect(page.locator('[data-testid="tag-list"]')).toBeVisible()
-    } catch (error) {
-      console.warn('Tags page test failed:', error)
-      // Retry with a simpler approach using SafeNavigation
-      const nav = createSafeNavigation(page)
-      await nav.goto('/tags')
-
-      // Wait for tags page content specifically
-      await page.waitForSelector(
-        '[data-testid="tag-list"], h1:has-text("All Tags")',
-        { timeout: 10000 }
+  for (const query of ['자전거', 'JAVASCRIPT', 'gatsby', '블로그']) {
+    test(`searching "${query}" lists exactly the posts with it in the title`, async ({
+      page,
+    }) => {
+      const expected = devPosts.filter(post =>
+        post.title.toLowerCase().includes(query.toLowerCase())
       )
+      expect(expected.length).toBeGreaterThan(0)
 
-      // Check that the tags page loaded with specific content
-      await expect(
-        page.locator('[data-testid="tag-list"], h1:has-text("All Tags")')
-      ).toBeVisible()
-    }
+      await page.getByTestId('search-input').fill(query)
+      await expect(visiblePosts(page)).toHaveCount(expected.length)
+      expect(await shownTitles(page)).toEqual(titlesOf(expected))
+    })
+  }
+
+  test('searching the content finds posts the title search misses', async ({
+    page,
+  }) => {
+    const query = '오버엔지니어링'
+    const expected = devPosts.filter(post => post.body.includes(query))
+    expect(expected).toContain(ARTICLE)
+    expect(devPosts.filter(post => post.title.includes(query))).toEqual([])
+
+    await page.getByTestId('search-input').fill(query)
+    await expect(page.getByTestId('no-search-results')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Title + Content' }).click()
+    await expect(visiblePosts(page)).toHaveCount(expected.length)
+    expect(await shownTitles(page)).toEqual(titlesOf(expected))
   })
 
-  test('tag links work correctly', async ({ page }) => {
-    await NavigationPatterns.goTags(page)
+  test('tag and category results open the matching post list', async ({
+    page,
+  }) => {
+    const input = page.getByTestId('search-input')
+    const results = page.getByTestId('search-results')
 
-    // Get all tag links
-    const tagLinks = page.locator('[data-testid="tag-item"] a')
-    const tagCount = await tagLinks.count()
+    await input.fill(KOREAN_TAG)
+    await results.getByRole('tab', { name: /^태그/ }).click()
+    await expect(visiblePosts(page)).toHaveCount(0)
+    await results.getByRole('link', { name: `#${KOREAN_TAG}` }).click()
+    await expect(pageHeading(page)).toHaveText(`#${KOREAN_TAG}`)
 
-    if (tagCount > 0) {
-      // Test first few tag links
-      for (let i = 0; i < Math.min(5, tagCount); i++) {
-        const tagLink = tagLinks.nth(i)
-        const tagName = await tagLink.textContent()
-        const href = await tagLink.getAttribute('href')
-
-        if (href) {
-          await tagLink.click()
-
-          // Check that we're on the tag page
-          await expect(page).toHaveURL(href)
-
-          // Check that posts with this tag are displayed (use post-list instead of tag-posts)
-          await expect(
-            page
-              .locator('[data-testid="post-list"], [data-testid="tag-posts"]')
-              .first()
-          ).toBeVisible()
-
-          // Check that page title contains the tag name (avoid header h1)
-          if (tagName) {
-            const cleanTagName = tagName.replace('#', '')
-            const h1Element = page
-              .locator('main h1, [data-testid="post-content"] h1')
-              .first()
-            const h1Count = await page
-              .locator('main h1, [data-testid="post-content"] h1')
-              .count()
-
-            if (h1Count > 0) {
-              const h1Text = await h1Element.textContent()
-              // More flexible tag matching - tags may appear in various formats
-              if (
-                h1Text &&
-                (h1Text.includes(cleanTagName) ||
-                  h1Text.includes(`#${cleanTagName}`))
-              ) {
-                // Tag found in title - good!
-              } else {
-                console.log(
-                  `Tag "${cleanTagName}" not exactly matched in title "${h1Text}" - may be expected`
-                )
-              }
-            } else {
-              console.log('No h1 title found for tag page - may be expected')
-            }
-          }
-
-          // Go back to tags page for next iteration
-          await NavigationPatterns.goTags(page)
-        }
-      }
-    }
+    await openPage(page, '/search')
+    await input.fill('bicycle')
+    await results.getByRole('tab', { name: /^카테고리/ }).click()
+    await results.getByRole('link', { name: /^Bicycle/ }).click()
+    await expect(pageHeading(page)).toHaveText('#Bicycle')
+    expect(await shownTitles(page)).toEqual(
+      titlesOf(postsWithTag(devPosts, 'Bicycle'))
+    )
   })
 
-  test('tag post filtering works', async ({ page }) => {
-    await NavigationPatterns.goTags(page)
+  test('a search without matches says so and can be cleared', async ({
+    page,
+  }) => {
+    await page.getByTestId('search-input').fill('xyzabc123nonexistent')
+    await expect(page.getByTestId('no-search-results')).toContainText(
+      '검색 결과가 없습니다'
+    )
+    await expect(visiblePosts(page)).toHaveCount(0)
 
-    const tagLinks = page.locator('[data-testid="tag-item"] a')
-    const tagCount = await tagLinks.count()
-
-    if (tagCount > 0) {
-      // Click on first tag
-      const firstTag = tagLinks.first()
-      const tagName = await firstTag.textContent()
-      await firstTag.click()
-
-      // Check that posts are displayed
-      const tagPosts = page.locator('[data-testid="post-item"]')
-      const postCount = await tagPosts.count()
-
-      if (postCount > 0) {
-        // Verify that posts actually contain the tag
-        for (let i = 0; i < Math.min(3, postCount); i++) {
-          const post = tagPosts.nth(i)
-          const postTags = post.locator('[data-testid="post-tags"]')
-
-          if ((await postTags.isVisible()) && tagName) {
-            // Handle tag text that may contain multiple concatenated tags like "#Ubuntu#linux#Jell#22.04"
-            const cleanTagName = tagName.replace('#', '')
-            const postTagsText = await postTags.textContent()
-            // Use more flexible matching - some tags may be partial matches
-            const hasTag = postTagsText
-              ? postTagsText.includes(cleanTagName)
-              : false
-            if (!hasTag) {
-              console.log(
-                `Tag "${cleanTagName}" not found in "${postTagsText}" - may be expected for some tags`
-              )
-            }
-            // Don't fail the test if tag not found, as some tag pages may show related content
-          }
-        }
-      }
-    }
+    await page.getByRole('button', { name: 'Clear search' }).click()
+    await expect(page.getByTestId('search-input')).toHaveValue('')
+    await expect(visiblePosts(page)).toHaveCount(devPosts.length)
   })
 
-  test('search no results state', async ({ page }) => {
-    await NavigationPatterns.goSearch(page)
+  test('a result can be opened with the keyboard alone', async ({ page }) => {
+    await page.keyboard.type(ARTICLE.title.slice(0, 12))
+    await expect(visiblePosts(page)).toHaveCount(1)
 
-    const searchInput = page.locator('[data-testid="search-input"]')
+    const result = visiblePosts(page).getByRole('link')
+    await expect(async () => {
+      await page.keyboard.press('Tab')
+      await expect(result).toBeFocused({ timeout: 100 })
+    }).toPass({ intervals: [0] })
+    await page.keyboard.press('Enter')
 
-    // Search for something that should return no results
-    await searchInput.fill('xyzabc123nonexistent')
-    await page.waitForTimeout(1000)
+    await expect(pageHeading(page)).toHaveText(ARTICLE.title)
+  })
+})
 
-    // Check for no results message
-    const noResults = page.locator('[data-testid="no-search-results"]')
-    if (await noResults.isVisible()) {
-      await expect(noResults).toBeVisible()
-      await expect(noResults).toContainText(
-        /no results|결과가 없습니다|찾을 수 없습니다/i
+test.describe('Tags', () => {
+  test('tags page lists every tag with its post count', async ({ page }) => {
+    await openPage(page, '/tags')
+    await expect(page).toHaveTitle(/^Tags \|/)
+    await expect(pageHeading(page)).toHaveText('All Tags')
+
+    const expected = allTags(devPosts)
+      .map(tag => `${tag}${taggedOnly(tag)}`)
+      .sort()
+    const shown = await page.getByTestId('tag-item').allTextContents()
+    expect(shown.sort()).toEqual(expected)
+  })
+
+  test('the most used tag is drawn larger than a tag used once', async ({
+    page,
+  }) => {
+    await openPage(page, '/tags')
+    const counts = allTags(devPosts)
+      .map(tag => ({ tag, count: taggedOnly(tag) }))
+      .sort((a, b) => b.count - a.count)
+    const [most] = counts
+    const least = counts.pop()
+    if (!most || !least) throw new Error('태그가 하나도 없다')
+    expect(least.count).toBeLessThan(most.count / 2)
+
+    const fontSize = (tag: string, count: number) =>
+      page
+        .getByTestId('tag-item')
+        .getByText(`${tag}${count}`, { exact: true })
+        .evaluate(el => parseFloat(getComputedStyle(el).fontSize))
+    expect(await fontSize(most.tag, most.count)).toBeGreaterThan(
+      await fontSize(least.tag, least.count)
+    )
+  })
+
+  for (const tag of ['Next.js', KOREAN_TAG]) {
+    test(`tag "${tag}" opens exactly the posts that carry it`, async ({
+      page,
+    }) => {
+      const posts = postsWithTag(devPosts, tag)
+      await openPage(page, '/tags')
+      await page
+        .getByTestId('tag-item')
+        .getByRole('link', { name: `${tag} ${posts.length}`, exact: true })
+        .click()
+
+      await expect(page).toHaveURL(`/tags/${encodeURIComponent(tag)}`)
+      await expect(pageHeading(page)).toHaveText(`#${tag}`)
+      await expect(page.locator('#main-content')).toContainText(
+        `${posts.length}개의 포스트`
       )
-    }
-  })
+      expect(await shownTitles(page)).toEqual(titlesOf(posts))
+    })
+  }
 
-  test('search keyboard navigation', async ({ page }) => {
-    await NavigationPatterns.goSearch(page)
+  test('a Korean tag on a post card opens that tag, and back returns to the list', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+    const tag = visiblePosts(page)
+      .getByTestId('post-tags')
+      .getByText(/^#[가-힣]+$/)
+      .first()
+    const name = (await tag.textContent()) ?? ''
+    await tag.click()
 
-    const searchInput = page.locator('[data-testid="search-input"]')
+    await expect(pageHeading(page)).toHaveText(name)
+    await expect(page).toHaveURL(`/tags/${encodeURIComponent(name.slice(1))}`)
 
-    // Search for a common term
-    await searchInput.fill('개발')
-    await page.waitForTimeout(1000)
-
-    // Check if search results exist
-    const results = page.locator('[data-testid="search-result-item"]')
-    const resultCount = await results.count()
-
-    if (resultCount > 0) {
-      // Try to click on first result instead of keyboard navigation (more reliable)
-      const firstResult = results.first()
-      const firstResultLink = firstResult.locator('a').first()
-
-      if (await firstResultLink.isVisible()) {
-        await firstResultLink.click()
-
-        try {
-          // Should navigate to a post
-          await expect(
-            page.locator('[data-testid="post-content"]')
-          ).toBeVisible({ timeout: 10000 })
-        } catch (error) {
-          console.log(
-            'Search result navigation did not lead to post content - may be expected behavior'
-          )
-        }
-      } else {
-        console.log(
-          'No clickable search results found - skipping navigation test'
-        )
-      }
-    }
-  })
-
-  test('tag cloud visual display', async ({ page }) => {
-    await NavigationPatterns.goTags(page)
-
-    const tagItems = page.locator('[data-testid="tag-item"]')
-    const tagCount = await tagItems.count()
-
-    if (tagCount > 0) {
-      // Check that tags have different sizes based on post count
-      const firstTag = tagItems.first()
-      const lastTag = tagItems.last()
-
-      // Check that tags are clickable and have proper styling
-      await expect(firstTag).toBeVisible()
-      await expect(lastTag).toBeVisible()
-
-      // Check hover effects
-      await firstTag.hover()
-      await page.waitForTimeout(200)
-
-      // Verify tag has hover state
-      const tagLink = firstTag.locator('a')
-      await expect(tagLink).toBeVisible()
-    }
+    await page.goBack()
+    await expect(page).toHaveURL('/')
   })
 })

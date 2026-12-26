@@ -1,217 +1,219 @@
-import { test, expect } from '@playwright/test'
-import { createSafeNavigation, NavigationPatterns } from './utils/navigation'
+import { test, expect } from './utils/fixtures'
+import {
+  openPage,
+  openPost,
+  pageHeading,
+  postTitles,
+  visiblePosts,
+} from './utils/navigation'
+import { ARTICLE, devPosts } from './utils/posts'
+
+const POSTS_PER_PAGE = 12
 
 test.describe('Blog Navigation', () => {
-  test('homepage loads correctly', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
+  test('homepage lists the newest posts first', async ({ page }) => {
+    await openPage(page, '/')
 
-    // Check page title
-    await expect(page).toHaveTitle(/Jell의 세상 사는 이야기/)
+    await expect(page).toHaveTitle('Jell의 세상 사는 이야기')
+    await expect(page.getByRole('banner')).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Jell의 세상 사는 이야기', level: 1 })
+    ).toBeVisible()
 
-    // Check header elements
-    await expect(page.locator('header')).toBeVisible()
-    await expect(page.locator('text=Jell의 세상 사는 이야기')).toBeVisible()
+    await expect(visiblePosts(page)).toHaveCount(POSTS_PER_PAGE)
+    await expect(
+      page
+        .getByText(`${devPosts.length}개의 포스트 중`)
+        .filter({ visible: true })
+    ).toContainText(`1-${POSTS_PER_PAGE}번째 표시`)
 
-    // Check that blog posts are displayed (handle responsive layout - desktop vs mobile)
-    // This app has separate PostList components for desktop and mobile layouts
-    const postLists = page.locator('[data-testid="post-list"]')
-
-    // Verify we have the expected dual layout structure
-    await expect(postLists).toHaveCount(2)
-
-    // At least one PostList should be visible (depending on viewport size)
-    // Use `or` to check either desktop or mobile layout
-    const desktopPostList = postLists.nth(0) // First one (desktop layout)
-    const mobilePostList = postLists.nth(1) // Second one (mobile layout)
-
-    try {
-      // Try desktop layout first
-      await expect(desktopPostList).toBeVisible({ timeout: 5000 })
-    } catch {
-      // If desktop is not visible, mobile should be visible
-      await expect(mobilePostList).toBeVisible({ timeout: 5000 })
-    }
+    const newest = [...devPosts].sort(
+      (a, b) => b.date.getTime() - a.date.getTime()
+    )
+    const newestDates = newest
+      .slice(0, POSTS_PER_PAGE)
+      .map(post => post.date.getTime())
+    const dateByTitle = new Map(
+      devPosts.map(post => [post.title, post.date.getTime()])
+    )
+    const shownDates = (await postTitles(page)).map(title =>
+      dateByTitle.get(title)
+    )
+    expect(shownDates).toEqual(newestDates)
   })
 
-  test('navigation menu works', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
+  test('pagination shows a different set of posts and survives a reload', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+    const firstPage = await postTitles(page)
 
-    // Look for navigation links anywhere in the page
-    const homeLink = page.locator('a[href="/"]').first()
-    const searchLink = page.locator('a[href="/search"]').first()
-    const tagsLink = page.locator('a[href="/tags"]').first()
+    await page
+      .getByRole('link', { name: '페이지 2로 이동' })
+      .filter({ visible: true })
+      .click()
+    await expect(page).toHaveURL('/?page=2')
+    const secondPageLink = page
+      .getByRole('link', { name: '페이지 2로 이동' })
+      .filter({ visible: true })
+    await expect(secondPageLink).toHaveAttribute('aria-current', 'page')
 
-    // Test search navigation if available
-    if (await searchLink.isVisible()) {
-      await searchLink.click()
-      await expect(page).toHaveURL('/search')
-      // Use specific selector to avoid header h1 vs content h1 conflict
-      await expect(
-        page.locator('main h1, [data-testid="page-content"] h1').first()
-      ).toContainText('Search')
+    const secondPage = await postTitles(page)
+    expect(secondPage).toHaveLength(POSTS_PER_PAGE)
+    expect(secondPage.filter(title => firstPage.includes(title))).toEqual([])
 
-      // Go back for next test
-      await NavigationPatterns.goHome(page)
-    }
-
-    // Test tags navigation if available
-    if (await tagsLink.isVisible()) {
-      await tagsLink.click()
-      await expect(page).toHaveURL('/tags')
-      // Use specific selector to avoid header h1 vs content h1 conflict
-      await expect(
-        page.locator('main h1, [data-testid="page-content"] h1').first()
-      ).toContainText('Tags')
-    }
+    await page.reload()
+    await expect(secondPageLink).toHaveAttribute('aria-current', 'page')
+    expect(await postTitles(page)).toEqual(secondPage)
   })
 
-  test('theme toggle works', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
+  test('header buttons open projects and tags, and the title goes home', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+    const header = page.getByRole('banner')
 
-    // Wait for page to be fully loaded and hydrated
-    await page.waitForLoadState('networkidle')
+    await header.getByRole('button', { name: '태그 페이지로 이동' }).click()
+    await expect(page).toHaveURL('/tags')
+    await expect(pageHeading(page)).toHaveText('All Tags')
 
-    // Find theme toggle button and wait for it to be interactive
-    const themeToggle = page.locator(
-      '[data-testid="theme-toggle"]:not([disabled])'
+    await header.getByRole('button', { name: '프로젝트 페이지로 이동' }).click()
+    await expect(page).toHaveURL('/projects')
+    await expect(pageHeading(page)).toHaveText('Projects')
+
+    await header.getByRole('link', { name: /홈페이지로 이동$/ }).click()
+    await expect(page).toHaveURL('/')
+    await expect(visiblePosts(page)).toHaveCount(POSTS_PER_PAGE)
+  })
+
+  test('header search finds a post and opens it', async ({ page }) => {
+    await openPage(page, '/tags')
+
+    await page
+      .getByRole('banner')
+      .getByRole('button', { name: '검색하기 (Cmd+K)' })
+      .click()
+    const palette = page.getByRole('dialog')
+    await palette
+      .getByPlaceholder('포스트, 태그, 카테고리 검색...')
+      .fill('Gatsby에서 Next.js로')
+    await palette.getByText(ARTICLE.title).click()
+
+    await expect(page).toHaveURL(`/posts/${ARTICLE.slug}`)
+    await expect(pageHeading(page)).toHaveText(ARTICLE.title)
+    await expect(palette).toBeHidden()
+  })
+
+  test('theme toggle switches the page colors and remembers the choice', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openPage(page, '/')
+
+    const root = page.locator('html')
+    const toggle = page.getByTestId('theme-toggle')
+    const background = () =>
+      page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+    await expect(toggle).toHaveAccessibleName(/현재 테마: 시스템/)
+    await expect(root).toHaveClass(/\blight\b/)
+    const lightBackground = await background()
+
+    await toggle.click()
+    await expect(toggle).toHaveAccessibleName(/현재 테마: 라이트/)
+    await expect(root).toHaveClass(/\blight\b/)
+
+    await toggle.click()
+    await expect(toggle).toHaveAccessibleName(/현재 테마: 다크/)
+    await expect(root).toHaveClass(/\bdark\b/)
+    await expect(root).not.toHaveClass(/\blight\b/)
+    await expect.poll(background).not.toBe(lightBackground)
+
+    await page.reload()
+    await expect(toggle).toHaveAccessibleName(/현재 테마: 다크/)
+    await expect(root).toHaveClass(/\bdark\b/)
+
+    await toggle.click()
+    await expect(toggle).toHaveAccessibleName(/현재 테마: 시스템/)
+    await expect(root).toHaveClass(/\blight\b/)
+    await expect.poll(background).toBe(lightBackground)
+  })
+
+  test('back button returns to the page the reader came from', async ({
+    page,
+  }) => {
+    await openPage(page, '/?page=2')
+    const firstPost = visiblePosts(page).first()
+    const title = await firstPost
+      .getByRole('heading', { level: 2 })
+      .textContent()
+
+    await firstPost.getByRole('heading', { level: 2 }).click()
+    await expect(pageHeading(page)).toHaveText(title ?? '')
+
+    await page.getByTestId('back-navigation').click()
+    await expect(page).toHaveURL('/?page=2')
+    await expect(
+      visiblePosts(page).first().getByRole('heading', { level: 2 })
+    ).toHaveText(title ?? '')
+  })
+
+  test('breadcrumb leads to the category and home', async ({ page }) => {
+    await openPost(page, ARTICLE)
+    const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
+    await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+      ARTICLE.title
     )
 
-    try {
-      // Wait for theme toggle to be enabled (not disabled) - indicates full hydration
-      await themeToggle.waitFor({ state: 'visible', timeout: 10000 })
-    } catch (error) {
-      console.log('Theme toggle not found or not enabled - skipping test')
-      return
-    }
+    await breadcrumb.getByRole('link', { name: ARTICLE.category }).click()
+    await expect(page).toHaveURL(`/tags/${ARTICLE.category}`)
+    await expect(pageHeading(page)).toHaveText(`#${ARTICLE.category}`)
 
-    // Additional wait for full hydration
-    await page.waitForTimeout(1500)
-
-    // Check initial theme state (this app uses CSS classes, not data-theme attribute)
-    const initialThemeClasses = await page.evaluate(() => {
-      const element = document.documentElement
-      return {
-        hasLight: element.classList.contains('light'),
-        hasDark: element.classList.contains('dark'),
-        classes: Array.from(element.classList).filter(cls =>
-          ['light', 'dark'].includes(cls)
-        ),
-      }
-    })
-
-    // Get initial button state
-    const initialButtonState = await page.evaluate(() => {
-      const button = document.querySelector('[data-testid="theme-toggle"]')
-      return {
-        disabled: button?.hasAttribute('disabled'),
-        ariaLabel: button?.getAttribute('aria-label'),
-        title: button?.getAttribute('title'),
-      }
-    })
-
-    // Click theme toggle with force to ensure it happens
-    await themeToggle.click({ force: true })
-
-    // Wait longer for theme change animation and React state updates
-    await page.waitForTimeout(1500)
-
-    // Check theme has changed
-    const newThemeClasses = await page.evaluate(() => {
-      const element = document.documentElement
-      return {
-        hasLight: element.classList.contains('light'),
-        hasDark: element.classList.contains('dark'),
-        classes: Array.from(element.classList).filter(cls =>
-          ['light', 'dark'].includes(cls)
-        ),
-      }
-    })
-
-    // Get new button state
-    const newButtonState = await page.evaluate(() => {
-      const button = document.querySelector('[data-testid="theme-toggle"]')
-      return {
-        disabled: button?.hasAttribute('disabled'),
-        ariaLabel: button?.getAttribute('aria-label'),
-        title: button?.getAttribute('title'),
-      }
-    })
-
-    // Verify that the theme classes have changed OR button state has changed
-    const initialState = `${initialThemeClasses.hasLight ? 'light' : ''}${initialThemeClasses.hasDark ? 'dark' : ''}`
-    const newState = `${newThemeClasses.hasLight ? 'light' : ''}${newThemeClasses.hasDark ? 'dark' : ''}`
-
-    const themeChanged = initialState !== newState
-    const buttonStateChanged =
-      initialButtonState.ariaLabel !== newButtonState.ariaLabel
-
-    // At minimum, we should have valid theme classes and either theme or button state should change
-    const hasValidTheme = newThemeClasses.hasLight || newThemeClasses.hasDark
-    expect(hasValidTheme).toBe(true)
-
-    // Theme should change OR button state should change (indicating the component is responding)
-    if (!themeChanged && !buttonStateChanged) {
-      console.warn(
-        'Neither theme nor button state changed - component may not be interactive'
-      )
-      // Still pass the test if we have valid theme classes (theme toggle might be working but not changing in this cycle)
-      expect(hasValidTheme).toBe(true)
-    }
-
-    // Log for debugging
-    console.log('Theme toggle test:', {
-      initial: initialThemeClasses,
-      new: newThemeClasses,
-      themeChanged,
-      buttonStateChanged,
-      initialButtonState,
-      newButtonState,
-    })
-    // Test completed successfully
+    await page.goBack()
+    await breadcrumb.getByRole('link', { name: 'Home' }).click()
+    await expect(page).toHaveURL('/')
   })
 
-  test('responsive navigation on mobile', async ({ page, isMobile }) => {
-    if (!isMobile) {
-      // Skip test if not running on mobile viewport
-      test.skip()
-      return
-    }
-
-    await NavigationPatterns.goHome(page)
-
-    // Check mobile menu toggle
-    const mobileMenuToggle = page.locator('[data-testid="mobile-menu-toggle"]')
-    if (await mobileMenuToggle.isVisible()) {
-      await mobileMenuToggle.click()
-      await expect(page.locator('[data-testid="mobile-menu"]')).toBeVisible()
-    }
+  test('desktop shows the header menu and hides the bottom menu', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+    await expect(
+      page.getByRole('navigation', { name: '주요 네비게이션' })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('navigation', { name: '모바일 하단 네비게이션' })
+    ).toBeHidden()
   })
+})
 
-  test('back navigation works', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
+test.describe('Blog Navigation on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-    // Find and click on a blog post
-    const firstPost = page.locator('[data-testid="post-item"]').first()
-    if (await firstPost.isVisible()) {
-      const postLink = firstPost.locator('a').first()
-      await postLink.click()
+  test('bottom menu moves between home, search and tags', async ({ page }) => {
+    await openPage(page, '/')
+    const bottomMenu = page.getByRole('navigation', {
+      name: '모바일 하단 네비게이션',
+    })
+    await expect(bottomMenu).toBeVisible()
 
-      // Check we're on a post page
-      const postContent = page.locator('[data-testid="post-content"]')
-      if (await postContent.isVisible()) {
-        // Check back button exists and works
-        const backButton = page.locator('[data-testid="back-navigation"]')
-        if (await backButton.isVisible()) {
-          await backButton.click()
-          await expect(page).toHaveURL('/')
-        } else {
-          // Use browser back if no back button
-          await page.goBack()
-          await expect(page).toHaveURL('/')
-        }
-      }
-    } else {
-      console.log('No post items found - skipping back navigation test')
-    }
+    const home = bottomMenu.getByRole('link', { name: '홈으로 이동' })
+    const search = bottomMenu.getByRole('link', { name: '검색 페이지로 이동' })
+    const tags = bottomMenu.getByRole('link', { name: '태그 페이지로 이동' })
+    await expect(home).toHaveAttribute('aria-current', 'page')
+
+    await search.tap()
+    await expect(page).toHaveURL('/search')
+    await expect(pageHeading(page)).toHaveText('Search')
+    await expect(search).toHaveAttribute('aria-current', 'page')
+    await expect(home).not.toHaveAttribute('aria-current')
+
+    await tags.tap()
+    await expect(page).toHaveURL('/tags')
+    await expect(pageHeading(page)).toHaveText('All Tags')
+
+    await home.tap()
+    await expect(page).toHaveURL('/')
+    await expect(visiblePosts(page)).toHaveCount(POSTS_PER_PAGE)
   })
 })
