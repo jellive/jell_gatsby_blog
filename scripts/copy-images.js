@@ -41,21 +41,9 @@ function copyImages() {
       const sourcePath = path.join(baseDir, imagesDir)
       const pathParts = imagesDir.split(path.sep)
 
-      // Expected structure: category/year/month/day/images
-      if (pathParts.length >= 5 && pathParts[4] === 'images') {
-        const category = pathParts[0]
-        const year = pathParts[1]
-        const month = pathParts[2]
-        const day = pathParts[3]
-
-        const destPath = path.join(
-          publicImagesDir,
-          category,
-          year,
-          month,
-          day,
-          'images'
-        )
+      // Expected structure: category/year/month/day/images (category may be nested)
+      if (pathParts.length >= 5) {
+        const destPath = path.join(publicImagesDir, imagesDir)
 
         // Create destination directory
         if (!fs.existsSync(destPath)) {
@@ -72,9 +60,7 @@ function copyImages() {
           if (fs.statSync(sourceFilePath).isFile()) {
             fs.copyFileSync(sourceFilePath, destFilePath)
             totalCopied++
-            console.log(
-              `✅ Copied: ${category}/${year}/${month}/${day}/images/${imageFile}`
-            )
+            console.log(`✅ Copied: ${path.join(imagesDir, imageFile)}`)
           }
         })
       }
