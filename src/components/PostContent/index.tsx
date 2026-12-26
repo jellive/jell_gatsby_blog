@@ -31,6 +31,7 @@ import ReadingProgress from '@/components/ReadingProgress'
 import ImageModal from '@/components/ImageModal'
 import { siteConfig } from '@/lib/config'
 import type { PostData } from '@/lib/markdown'
+import { postCalendarDate } from '@/lib/post-date'
 import { cn } from '@/lib/utils'
 import { useMobileOptimization } from '@/hooks/useDeviceType'
 
@@ -244,14 +245,13 @@ export default function PostContent({ post, slug }: PostContentProps) {
   }, [post.htmlContent])
 
   // Format date like original Gatsby format
-  const formattedDate = new Date(post.frontMatter.date).toLocaleDateString(
-    'ko-KR',
-    {
+  const formattedDate =
+    postCalendarDate(post.frontMatter.date)?.toLocaleDateString('ko-KR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
-    }
-  )
+      timeZone: 'UTC',
+    }) ?? post.frontMatter.date
 
   const isTableOfContents = post.tableOfContents && post.tableOfContents !== ''
 

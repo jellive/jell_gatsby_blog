@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react'
 
 export type DeviceType = 'mobile' | 'tablet' | 'desktop'
 
@@ -49,6 +49,33 @@ const DEFAULT_OPTIONS: Required<UseDeviceTypeOptions> = {
   ssrSafe: true,
 }
 
+/** 서버가 HTML 을 그릴 때 쓰는 값 */
+const SERVER_DEVICE: DeviceInfo = {
+  type: 'desktop',
+  isMobile: false,
+  isTablet: false,
+  isDesktop: true,
+  width: 1024,
+  height: 768,
+  orientation: 'landscape',
+  touchEnabled: false,
+  pixelRatio: 1,
+}
+
+const subscribeToNothing = () => () => {}
+
+/**
+ * 서버 HTML 을 이어받는 첫 렌더에서만 false 다. 이때 실제 화면 크기를 쓰면
+ * 서버가 그린 것과 달라져 React 가 화면을 버리고 처음부터 다시 그린다.
+ * 사이트 안에서 이동해 새로 그릴 때는 처음부터 true 다.
+ */
+const useIsHydrated = () =>
+  useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false
+  )
+
 /**
  * Custom hook for detecting device type and characteristics
  *
@@ -71,19 +98,7 @@ export const useDeviceType = (
   // SSR-safe initial state
   const getInitialState = useCallback((): DeviceInfo => {
     // Server-side safe defaults
-    if (typeof window === 'undefined') {
-      return {
-        type: 'desktop',
-        isMobile: false,
-        isTablet: false,
-        isDesktop: true,
-        width: 1024,
-        height: 768,
-        orientation: 'landscape',
-        touchEnabled: false,
-        pixelRatio: 1,
-      }
-    }
+    if (typeof window === 'undefined') return SERVER_DEVICE
 
     // Client-side detection
     const width = window.innerWidth
@@ -116,15 +131,12 @@ export const useDeviceType = (
   }, [opts.mobileBreakpoint, opts.tabletBreakpoint])
 
   const [deviceInfo, setDeviceInfo] = useState<DeviceInfo>(getInitialState)
-  const [mounted, setMounted] = useState(false)
+  const isHydrated = useIsHydrated()
 
   // Handle window resize with debouncing
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount flag for hydration-safe rendering
-    setMounted(true)
-
     // Update device info immediately on mount for client-side hydration
-
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the breakpoints may have changed since the last render
     setDeviceInfo(getInitialState())
 
     let timeoutId: NodeJS.Timeout
@@ -149,8 +161,8 @@ export const useDeviceType = (
   }, [getInitialState, opts.debounceDelay])
 
   // Return SSR-safe values
-  if (opts.ssrSafe && !mounted) {
-    return getInitialState()
+  if (opts.ssrSafe && !isHydrated) {
+    return SERVER_DEVICE
   }
 
   return deviceInfo

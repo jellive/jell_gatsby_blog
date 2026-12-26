@@ -134,11 +134,12 @@ const Toc = (props: TocProps) => {
           const headerHeight =
             getComputedStyle(document.documentElement).getPropertyValue(
               headerHeightVar
-            ) || '6rem'
-          const offset = parseFloat(headerHeight) * 16 + 24 // Convert rem to px and add small padding
+            ) || '70px'
+          const offset = parseFloat(headerHeight) + 24 // Header height plus small padding
 
+          // offsetTop 은 가장 가까운 position 조상 기준이라 문서 위치가 아니다.
           const targetPosition =
-            (targetElement as HTMLElement).offsetTop - offset
+            targetElement.getBoundingClientRect().top + window.scrollY - offset
 
           // Ensure scroll position is valid
           const maxScroll =

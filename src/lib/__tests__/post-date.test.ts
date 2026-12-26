@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { globSync } from 'glob'
 import matter from 'gray-matter'
-import { normalizePostDate } from '../post-date'
+import { normalizePostDate, postCalendarDate } from '../post-date'
 
 const POSTS = path.resolve(__dirname, '../../../_posts')
 
@@ -30,5 +30,20 @@ describe('normalizePostDate', () => {
     )
     expect(dates.length).toBeGreaterThan(80)
     expect(dates.filter(d => !PORTABLE.test(normalizePostDate(d)))).toEqual([])
+  })
+})
+
+describe('postCalendarDate', () => {
+  it.each([
+    ['2025-08-14', '2025-08-14'],
+    ['2020-01-02T10:32:00Z', '2020-01-02'],
+    ['2019-12-27 16:41:00', '2019-12-27'],
+    ['2026-03-16T07:00:00+09:00', '2026-03-16'],
+  ])('%s 에 적힌 날짜는 %s 이다', (date, day) => {
+    expect(postCalendarDate(date)?.toISOString()).toBe(`${day}T00:00:00.000Z`)
+  })
+
+  it('날짜로 읽을 수 없으면 null 이다', () => {
+    expect(postCalendarDate('작년 여름')).toBeNull()
   })
 })

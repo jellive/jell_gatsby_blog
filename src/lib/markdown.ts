@@ -66,17 +66,14 @@ function transformImagePaths(content: string, filePath: string): string {
   const relativePath = path.relative(baseDirectory, filePath)
   const pathParts = relativePath.split(path.sep)
 
-  // Extract category and date parts: bicycle/2018/08/24/filename.md
+  // Category may be nested: bicycle/2018/08/24/filename.md, dev/js/tip/2020/09/27/filename.md
   if (pathParts.length >= 4) {
-    const category = pathParts[0]
-    const year = pathParts[1]
-    const month = pathParts[2]
-    const day = pathParts[3]
+    const postDirectory = pathParts.slice(0, -1).join('/')
 
     // Replace image references with absolute paths
     return content.replace(
       /!\[([^\]]*)\]\(images\/([^)]+)\)/g,
-      `![$1](/images/${category}/${year}/${month}/${day}/images/$2)`
+      `![$1](/images/${postDirectory}/images/$2)`
     )
   }
 
@@ -344,12 +341,8 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
   if (frontMatter?.featuredImage?.startsWith('images/')) {
     const pathParts = relativePath.split(path.sep)
     if (pathParts.length >= 4) {
-      const category = pathParts[0]
-      const year = pathParts[1]
-      const month = pathParts[2]
-      const day = pathParts[3]
-      const imageName = frontMatter.featuredImage.replace('images/', '')
-      transformedFeaturedImage = `/images/${category}/${year}/${month}/${day}/images/${imageName}`
+      const postDirectory = pathParts.slice(0, -1).join('/')
+      transformedFeaturedImage = `/images/${postDirectory}/${frontMatter.featuredImage}`
     }
   } else {
     transformedFeaturedImage = frontMatter?.featuredImage

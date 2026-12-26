@@ -43,8 +43,9 @@ export default function TagsInteractive({ tagGroups }: TagsInteractiveProps) {
     if (typeof window !== 'undefined' && location.hash) {
       const hashTag = location.hash.split('#')[1]
       if (hashTag && hashTag !== 'undefined') {
-        // Use Next.js router for safer navigation
-        router.push(`/tags/${encodeURIComponent(hashTag)}`)
+        // location.hash 는 이미 인코딩된 값이다. 뒤로가기가 이 주소로 돌아와 다시
+        // 태그 페이지로 튕기지 않게 기록을 남기지 않는다.
+        router.replace(`/tags/${hashTag}`)
       } else {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing UI to a one-time URL hash signal at mount; not a render-driven state derivation
         setTargetTag(hashTag || 'undefined')

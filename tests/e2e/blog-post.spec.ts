@@ -1,285 +1,255 @@
-import { test, expect } from '@playwright/test'
-import { createSafeNavigation, NavigationPatterns } from './utils/navigation'
+import { test, expect } from './utils/fixtures'
+import {
+  openPage,
+  openPost,
+  pageHeading,
+  visiblePosts,
+} from './utils/navigation'
+import { ARTICLE, PHOTO_POST } from './utils/posts'
+
+const ARTICLE_URL = `https://blog.jell.kr/posts/${ARTICLE.slug}`
 
 test.describe('Blog Post Features', () => {
-  test('post content displays correctly', async ({ page }) => {
-    // Navigate to a specific post
-    await NavigationPatterns.goHome(page)
+  test('post shows its title and body text', async ({ page }) => {
+    await openPost(page, ARTICLE)
 
-    const firstPost = page.locator('[data-testid="post-item"]').first()
-    await firstPost.click()
+    await expect(page).toHaveTitle(`${ARTICLE.title} | Jell의 세상 사는 이야기`)
+    await expect(pageHeading(page)).toHaveText(ARTICLE.title)
 
-    // Check post content elements
-    await expect(page.locator('[data-testid="post-content"]')).toBeVisible()
-    // Use specific selector to avoid header h1 vs post title h1 conflict
-    await expect(
-      page.locator('main h1, [data-testid="post-content"] h1').first()
-    ).toBeVisible() // Post title
-    await expect(page.locator('[data-testid="post-metadata"]')).toBeVisible() // Date, category, tags
-    await expect(page.locator('[data-testid="post-body"]')).toBeVisible() // Main content
-  })
-
-  test('table of contents functionality', async ({ page }) => {
-    // Find a post that has table of contents - use post-item for CI stability
-    await NavigationPatterns.goHome(page)
-
-    // Use post-item containers which are more reliable in CI
-    const firstPost = page.locator('[data-testid="post-item"]').first()
-
-    try {
-      // Click on the first available post
-      await firstPost.waitFor({ state: 'visible', timeout: 10000 })
-      await firstPost.click()
-
-      // Check if TOC exists on this post
-      const toc = page.locator('[data-testid="table-of-contents"]')
-      const tocInside = page.locator('[data-testid="toc-inside"]')
-      const tocOutside = page.locator('[data-testid="toc-outside"]')
-
-      const hasToc =
-        (await toc.isVisible()) ||
-        (await tocInside.isVisible()) ||
-        (await tocOutside.isVisible())
-
-      if (hasToc) {
-        console.log('TOC found - testing TOC functionality')
-
-        // Test TOC link clicks
-        const tocLinks = page.locator('[data-testid="table-of-contents"] a')
-        const tocCount = await tocLinks.count()
-
-        if (tocCount > 0) {
-          const firstTocLink = tocLinks.first()
-
-          try {
-            const tocHref = await firstTocLink.getAttribute('href', {
-              timeout: 3000,
-            })
-
-            if (tocHref && tocHref.startsWith('#')) {
-              await firstTocLink.click()
-
-              // Check that the corresponding heading is in view
-              const headingId = tocHref.substring(1)
-              const heading = page.locator(`#${headingId}`)
-              await expect(heading).toBeVisible()
-              console.log('TOC link navigation successful')
-            }
-          } catch (tocLinkError) {
-            console.log(
-              'TOC exists but link navigation failed - still counts as functional TOC'
-            )
-          }
-        }
-      } else {
-        console.log(
-          'No TOC found in first post - this is expected for some posts'
-        )
-      }
-    } catch (postError) {
-      console.log('Could not access first post for TOC test - skipping')
-    }
-  })
-
-  test('code syntax highlighting works', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
-
-    // Find a post that might contain code
-    const devPosts = page.locator('a[href*="/posts/dev/"]')
-    const devPostCount = await devPosts.count()
-
-    if (devPostCount > 0) {
-      await devPosts.first().click()
-
-      // Check for code blocks with syntax highlighting
-      const codeBlocks = page.locator('pre code')
-      const codeBlockCount = await codeBlocks.count()
-
-      if (codeBlockCount > 0) {
-        const firstCodeBlock = codeBlocks.first()
-        await expect(firstCodeBlock).toBeVisible()
-
-        // Check if syntax highlighting classes are applied
-        const className = await firstCodeBlock.getAttribute('class')
-        expect(className).toContain('language-')
-      }
-    }
-  })
-
-  test('post metadata displays correctly', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
-
-    const firstPost = page.locator('[data-testid="post-item"]').first()
-    await firstPost.click()
-
-    // Wait for post page to load
-    await expect(page.locator('[data-testid="post-content"]')).toBeVisible()
-
-    // Check metadata elements within the post content (avoid homepage post-item elements)
-    await expect(
-      page.locator('[data-testid="post-content"] [data-testid="post-date"]')
-    ).toBeVisible()
-    await expect(
-      page.locator('[data-testid="post-content"] [data-testid="post-category"]')
-    ).toBeVisible()
-    await expect(
-      page.locator('[data-testid="post-content"] [data-testid="post-tags"]')
-    ).toBeVisible()
-
-    // Check that date is in correct format (Korean or English format)
-    const dateElement = page.locator(
-      '[data-testid="post-content"] [data-testid="post-date"]'
+    const body = page.getByTestId('post-body')
+    await expect(body).toContainText(
+      '2년간 안정적으로 운영되던 Gatsby 기반 블로그를 보며 문득 생각했습니다.'
     )
-    const dateText = await dateElement.textContent()
-    // Accept both Korean format (2025년 8월 18일) and English format (YYYY.MM.DD)
-    expect(dateText).toMatch(
-      /(\d{4}년\s*\d{1,2}월\s*\d{1,2}일|\d{4}\.\d{2}\.\d{2}|[A-Za-z]{3}\s+\d{1,2},\s+\d{4})/
+    await expect(
+      body.getByRole('heading', { name: '결론', exact: true })
+    ).toBeVisible()
+  })
+
+  test('post metadata comes from the front matter', async ({ page }) => {
+    await openPost(page, ARTICLE)
+    const metadata = page.getByTestId('post-metadata')
+
+    await expect(metadata.getByTestId('post-date')).toContainText(
+      '2025년 8월 14일'
+    )
+    await expect(metadata.getByTestId('post-category')).toContainText(
+      ARTICLE.category
+    )
+
+    const tagLinks = metadata.getByTestId('post-tags').getByRole('link')
+    await expect(tagLinks).toHaveText(
+      ARTICLE.tags.map(tag => new RegExp(`^#?${tag}$`))
+    )
+    await tagLinks.filter({ hasText: '마이그레이션' }).click()
+    await expect(pageHeading(page)).toHaveText('#마이그레이션')
+  })
+
+  test('table of contents lists every section and scrolls to it', async ({
+    page,
+  }) => {
+    await openPost(page, ARTICLE)
+
+    const toc = page.getByTestId('toc-outside')
+    const links = toc.getByRole('link')
+    const sections = page.getByTestId('post-body').locator('h2, h3')
+    const sectionTitles = await sections.allTextContents()
+    expect(sectionTitles.length).toBeGreaterThan(10)
+    await expect(links).toHaveText(sectionTitles)
+
+    // 가운데 있는 절이라 문서 끝에 걸리지 않고 화면 위쪽까지 올라올 수 있다.
+    const target = '3단계: 이미지 처리'
+    const link = links.filter({ hasText: target })
+    const heading = sections.filter({ hasText: target })
+    await link.click()
+
+    await expect
+      .poll(async () => (await heading.boundingBox())?.y, {
+        message: '누른 절의 제목이 화면 위쪽에 온다',
+      })
+      .toBeLessThan(200)
+    expect((await heading.boundingBox())?.y).toBeGreaterThanOrEqual(0)
+    await expect(link).toHaveClass(/toc-active/)
+    expect(decodeURIComponent(new URL(page.url()).hash)).toBe(
+      '#3단계-이미지-처리'
     )
   })
 
-  test('image display works correctly', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
+  test('table of contents can be opened inside the post on narrower screens', async ({
+    page,
+  }) => {
+    // 1280px 부터는 옆에 고정된 목차가 있다.
+    await page.setViewportSize({ width: 1100, height: 800 })
+    await openPost(page, ARTICLE)
+    await expect(page.getByTestId('toc-outside')).toBeHidden()
+    const inside = page.getByTestId('toc-inside')
+    await expect(inside).toBeHidden()
 
-    // Use post-item containers for CI reliability - try first 3 posts
-    const postItems = page.locator('[data-testid="post-item"]')
-    const itemCount = await postItems.count()
+    await page.getByRole('button', { name: 'TOC 보기' }).click()
+    await expect(inside).toBeVisible()
+    await expect(
+      inside.getByRole('link', { name: '결론', exact: true })
+    ).toBeVisible()
 
-    if (itemCount === 0) {
-      console.log('No post items found - skipping image test')
-      return
-    }
-
-    // Try up to 3 posts to find one with images
-    for (let i = 0; i < Math.min(3, itemCount); i++) {
-      try {
-        const postItem = postItems.nth(i)
-        await postItem.waitFor({ state: 'visible', timeout: 10000 })
-        await postItem.click()
-
-        // Wait for post page to load
-        await page.waitForSelector('[data-testid="post-content"]', {
-          timeout: 10000,
-        })
-
-        const images = page.locator('[data-testid="post-body"] img')
-        const imageCount = await images.count()
-
-        if (imageCount > 0) {
-          console.log(`Found ${imageCount} images in post ${i}`)
-
-          // Test first image only for CI stability
-          const firstImage = images.first()
-          await expect(firstImage).toBeVisible()
-
-          // Check image alt text
-          try {
-            const alt = await firstImage.getAttribute('alt', { timeout: 2000 })
-            expect(alt).toBeTruthy()
-          } catch (altError) {
-            console.log('Image alt text check failed, but image exists')
-          }
-
-          // Check image loads properly
-          try {
-            const naturalWidth = await firstImage.evaluate(
-              (img: HTMLImageElement) => img.naturalWidth,
-              { timeout: 3000 }
-            )
-            expect(naturalWidth).toBeGreaterThan(0)
-            console.log('Image validation successful')
-          } catch (imgError) {
-            console.log('Image dimension check failed, but image exists')
-          }
-
-          return // Successfully tested images
-        } else {
-          console.log(`Post ${i} has no images, trying next post`)
-          // Go back to home page to try next post
-          await NavigationPatterns.goHome(page)
-        }
-      } catch (postError) {
-        console.log(
-          `Post ${i} processing failed, trying next:`,
-          postError instanceof Error ? postError.message : String(postError)
-        )
-        try {
-          await NavigationPatterns.goHome(page)
-        } catch (navError) {
-          console.log('Failed to return to home page')
-        }
-      }
-    }
-
-    console.log('Image test completed - some posts may not contain images')
+    await page.getByRole('button', { name: 'TOC 숨기기' }).click()
+    await expect(inside).toBeHidden()
   })
 
-  test('social sharing buttons work', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
+  test('code blocks are colored by syntax', async ({ page }) => {
+    await openPost(page, ARTICLE)
+    const code = page
+      .getByTestId('post-body')
+      .locator('pre code.language-javascript')
+      .first()
+    await expect(code).toBeVisible()
 
-    const firstPost = page.locator('[data-testid="post-item"]').first()
-    await firstPost.click()
-
-    // Check for social sharing buttons
-    const shareButtons = page.locator('[data-testid="social-share"]')
-    if (await shareButtons.isVisible()) {
-      await expect(
-        shareButtons.locator('[data-testid="share-twitter"]')
-      ).toBeVisible()
-      await expect(
-        shareButtons.locator('[data-testid="share-facebook"]')
-      ).toBeVisible()
-      await expect(
-        shareButtons.locator('[data-testid="share-linkedin"]')
-      ).toBeVisible()
-    }
+    const color = (el: Element) => getComputedStyle(el).color
+    const plain = await code.evaluate(color)
+    const keyword = await code.locator('.token.string').first().evaluate(color)
+    expect(keyword).not.toBe(plain)
   })
 
-  test('post content is properly formatted', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
-
-    const firstPost = page.locator('[data-testid="post-item"]').first()
-    await firstPost.click()
-
-    // Check that Korean text renders properly
-    const postBody = page.locator('[data-testid="post-body"]')
-    const bodyText = await postBody.textContent()
-
-    if (bodyText && /[가-힣]/.test(bodyText)) {
-      // Korean text should be visible and properly formatted
-      await expect(postBody).toContainText(/[가-힣]/)
-    }
-
-    // Check paragraph spacing
-    const paragraphs = page.locator('[data-testid="post-body"] p')
-    const paragraphCount = await paragraphs.count()
-
-    if (paragraphCount > 1) {
-      // Check that paragraphs have proper spacing
-      const firstP = paragraphs.first()
-      const marginBottom = await firstP.evaluate(
-        el => getComputedStyle(el).marginBottom
+  test('paragraphs are separated by a gap', async ({ page }) => {
+    await openPost(page, ARTICLE)
+    const paragraphs = page.getByTestId('post-body').locator('> p')
+    const gap = await paragraphs.first().evaluate(first => {
+      const next = first.nextElementSibling
+      if (!next) throw new Error('첫 문단 다음 요소가 없다')
+      return (
+        next.getBoundingClientRect().top - first.getBoundingClientRect().bottom
       )
-      expect(parseFloat(marginBottom)).toBeGreaterThan(0)
-    }
+    })
+    expect(gap).toBeGreaterThan(8)
   })
 
-  test('comments section loads if enabled', async ({ page }) => {
-    await NavigationPatterns.goHome(page)
+  test('images load, have descriptions and open enlarged', async ({ page }) => {
+    await openPost(page, PHOTO_POST)
+    const images = page.getByTestId('post-body').locator('img')
+    await expect(images).toHaveCount(
+      PHOTO_POST.body.match(/!\[[^\]]*\]\(/g)?.length ?? 0
+    )
 
-    const firstPost = page.locator('[data-testid="post-item"]').first()
-    await firstPost.click()
-
-    // Check for comments section (Disqus)
-    const commentsSection = page.locator('[data-testid="comments"]')
-    if (await commentsSection.isVisible()) {
-      await expect(commentsSection).toBeVisible()
-
-      // Wait for Disqus to load (if configured)
-      await page.waitForTimeout(2000)
-      const disqusFrame = page.locator('#disqus_thread')
-      if (await disqusFrame.isVisible()) {
-        await expect(disqusFrame).toBeVisible()
-      }
+    for (const image of await images.all()) {
+      await expect(image).toHaveAttribute('alt', /\S/)
+      await image.scrollIntoViewIfNeeded()
+      await expect
+        .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0)
     }
+
+    const second = images.nth(1)
+    const source = await second.evaluate((el: HTMLImageElement) => el.src)
+    // 크게 보기는 글이 그려지고 조금 뒤에 이미지에 붙고, 그때 커서가 바뀐다.
+    await expect(second).toHaveCSS('cursor', 'zoom-in')
+    await second.click()
+
+    const modal = page.getByRole('dialog', { name: '이미지 확대 보기' })
+    await expect(modal.locator('img')).toHaveJSProperty('src', source)
+
+    await page.keyboard.press('Escape')
+    await expect(modal).toBeHidden()
+  })
+
+  test('share buttons open the network with this post address', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const opened: string[] = []
+      Object.assign(window, { openedUrls: opened })
+      window.open = url => {
+        opened.push(String(url))
+        return null
+      }
+    })
+    await openPost(page, ARTICLE)
+    const share = page.getByTestId('social-share')
+
+    const lastOpened = () =>
+      page.evaluate(
+        () =>
+          (window as unknown as { openedUrls: string[] }).openedUrls.pop() ?? ''
+      )
+    const networks = {
+      facebook: 'facebook.com',
+      twitter: /(twitter|x)\.com/,
+      linkedin: 'linkedin.com',
+      reddit: 'reddit.com',
+      pocket: 'getpocket.com',
+    }
+    for (const [name, host] of Object.entries(networks)) {
+      await share.getByTestId(`share-${name}`).click()
+      const url = new URL(await lastOpened())
+      expect(url.host).toMatch(host)
+      expect(decodeURIComponent(url.search)).toContain(ARTICLE_URL)
+    }
+    await expect(share.getByTestId('share-email')).toBeVisible()
+  })
+
+  test('copy button copies this post address', async ({ page }) => {
+    // 진짜 클립보드에 쓰면 시험을 돌리는 사람이 복사해 둔 내용이 지워진다.
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = async text => {
+        document.documentElement.dataset.copied = text
+      }
+    })
+    await openPost(page, ARTICLE)
+
+    await page
+      .getByTestId('social-share')
+      .getByRole('button', { name: 'Copy', exact: true })
+      .click()
+    await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-copied',
+      ARTICLE_URL
+    )
+  })
+
+  test('comments area is on the page but stays off outside production', async ({
+    page,
+  }) => {
+    await openPost(page, ARTICLE)
+    await expect(page.getByTestId('comments')).toContainText(
+      '댓글은 프로덕션 환경에서만 표시됩니다.'
+    )
+    await expect(page.locator('script[src*="disqus.com"]')).toHaveCount(0)
+  })
+})
+
+test.describe('Blog Post on a small screen', () => {
+  for (const width of [390, 800]) {
+    test(`the post is drawn the way the server sent it at ${width}px`, async ({
+      page,
+    }) => {
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      await page.setViewportSize({ width, height: 844 })
+
+      await openPost(page, ARTICLE)
+
+      expect(errors).toEqual([])
+    })
+  }
+})
+
+test.describe('Blog Post dates for a reader abroad', () => {
+  test.use({ timezoneId: 'America/New_York' })
+
+  test('dates stay as written and match what the server drew', async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+
+    await openPost(page, ARTICLE)
+    await expect(page.getByTestId('post-date')).toHaveText('2025년 8월 14일')
+
+    await openPage(page, `/tags/${ARTICLE.category}`)
+    await expect(
+      visiblePosts(page)
+        .filter({ hasText: ARTICLE.title })
+        .getByTestId('post-date')
+    ).toHaveText('Aug 14, 2025')
+
+    expect(errors).toEqual([])
   })
 })

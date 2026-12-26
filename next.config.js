@@ -15,7 +15,9 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 const nextConfig = {
-  output: 'export',
+  // `next dev` 는 export 모드에서 한글처럼 인코딩되는 주소와 없는 주소에 500 을 낸다
+  // (인코딩된 주소를 디코딩된 정적 경로 목록과 비교한다). export 전용 검사는 빌드가 한다.
+  output: process.env.NODE_ENV === 'production' ? 'export' : undefined,
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
   // Generate unique build ID for cache busting

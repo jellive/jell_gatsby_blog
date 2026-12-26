@@ -8,3 +8,13 @@ export function normalizePostDate(date: string): string {
     '$1T$2$3:$4'
   )
 }
+
+/**
+ * 머리말에 적힌 연·월·일을 UTC 자정으로 돌려준다. 날짜로 읽을 수 없으면 null.
+ * 화면에 낼 때는 UTC 로 꺼낸다. 읽는 사람의 시간대로 꺼내면 하루가 밀리고, 서버가 그려
+ * 둔 날짜와 달라져 React 가 화면을 다시 그린다.
+ */
+export function postCalendarDate(date: string): Date | null {
+  const day = new Date(date.slice(0, 10))
+  return Number.isNaN(day.getTime()) ? null : day
+}

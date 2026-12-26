@@ -1,243 +1,109 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { useRouter } from 'next/navigation'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import PostList, { type Post } from '../PostList'
 
-// Mock next/navigation
 const mockPush = jest.fn()
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-  }),
+  useRouter: () => ({ push: mockPush }),
 }))
 
-describe('PostList Component', () => {
-  const mockPosts: Post[] = [
-    {
-      slug: 'test-post-1',
-      frontMatter: {
-        title: 'Test Post 1',
-        date: '2024-08-14',
-        tags: ['javascript', 'react', 'development'],
-        category: 'Development',
-      },
-      excerpt: 'This is a test excerpt for the first post.',
-    },
-    {
-      slug: 'test-post-2',
-      frontMatter: {
-        title: 'Bicycle Adventure in Seoul',
-        date: '2024-08-13',
-        tags: ['자전거', 'cycling', 'sports'],
-        category: 'Bicycle',
-      },
-      excerpt: 'A cycling adventure through Seoul streets.',
-    },
-    {
-      slug: 'test-post-3',
-      frontMatter: {
-        title: 'Gaming Experience with New RPG',
-        date: '2024-08-12',
-        tags: ['game', 'rpg', 'review'],
-        category: 'Gaming',
-      },
-    },
-  ]
+const post = (
+  frontMatter: Partial<Post['frontMatter']> = {},
+  excerpt?: string
+): Post => ({
+  slug: 'dev/2024/08/14/test-post',
+  frontMatter: {
+    title: '시험 글',
+    date: '2024-08-14',
+    tags: [],
+    ...frontMatter,
+  },
+  excerpt,
+})
 
-  beforeEach(() => {
-    jest.clearAllMocks()
+beforeEach(() => mockPush.mockClear())
+
+describe('PostList', () => {
+  it('글마다 제목이 든 카드를 주어진 순서로 보이고 글 주소로 연결한다', () => {
+    render(
+      <PostList
+        posts={[
+          { ...post({ title: '첫 글' }), slug: 'dev/2024/08/14/first' },
+          { ...post({ title: '둘째 글' }), slug: 'chat/2024/08/13/둘째' },
+        ]}
+      />
+    )
+    const cards = screen.getAllByRole('article').map(card => ({
+      title: within(card).getByRole('heading', { level: 2 }).textContent,
+      href: within(card).getByRole('link').getAttribute('href'),
+    }))
+    expect(cards).toEqual([
+      { title: '첫 글', href: '/posts/dev/2024/08/14/first' },
+      { title: '둘째 글', href: '/posts/chat/2024/08/13/둘째' },
+    ])
   })
 
-  it('renders post list with correct structure', () => {
-    render(<PostList posts={mockPosts} />)
-
-    const postList = screen.getByTestId('post-list')
-    expect(postList).toBeInTheDocument()
-
-    const postItems = screen.getAllByTestId('post-item')
-    expect(postItems).toHaveLength(3)
+  it.each([
+    ['2024-08-14', 'Aug 14, 2024'],
+    ['2024-01-02', 'Jan 02, 2024'],
+    ['2019-12-27 16:41:00', 'Dec 27, 2019'],
+    ['2026-03-16T10:00:00+09:00', 'Mar 16, 2026'],
+    // 한국 시각으로 적은 이른 아침은 UTC 로 바꾸면 전날이다.
+    ['2026-03-16T07:00:00+09:00', 'Mar 16, 2026'],
+  ])('머리말의 날짜 %s 를 %s 로 보인다', (date, shown) => {
+    render(<PostList posts={[post({ date })]} />)
+    expect(screen.getByTestId('post-date')).toHaveTextContent(shown)
   })
 
-  it('displays post titles correctly', () => {
-    render(<PostList posts={mockPosts} />)
+  it('날짜로 읽을 수 없으면 적힌 그대로 보인다', () => {
+    render(<PostList posts={[post({ date: '작년 여름' })]} />)
+    expect(screen.getByTestId('post-date')).toHaveTextContent('작년 여름')
+  })
 
-    expect(screen.getByText('Test Post 1')).toBeInTheDocument()
-    expect(screen.getByText('Bicycle Adventure in Seoul')).toBeInTheDocument()
+  it('요약이 있는 글만 요약을 보이고, 요약에서 목차 표시는 뺀다', () => {
+    render(
+      <PostList
+        posts={[
+          {
+            ...post({}, '목차 ```toc``` This is the real content after TOC.'),
+            slug: 'a',
+          },
+          { ...post(), slug: 'b' },
+        ]}
+      />
+    )
     expect(
-      screen.getByText('Gaming Experience with New RPG')
-    ).toBeInTheDocument()
+      screen.getAllByTestId('post-excerpt').map(el => el.textContent)
+    ).toEqual(['This is the real content after TOC.'])
   })
 
-  it('formats dates correctly', () => {
-    render(<PostList posts={mockPosts} />)
-
-    const allDates = screen.getAllByTestId('post-date')
-    expect(allDates).toHaveLength(3)
-    expect(allDates[0]?.textContent).toMatch(/Aug/)
+  it('비었거나 이름이 "undefined" 인 태그는 보이지 않는다', () => {
+    render(
+      <PostList
+        posts={[post({ tags: ['자전거', 'undefined', '', 'react'] })]}
+      />
+    )
+    expect(screen.getByTestId('post-tags')).toHaveTextContent(/^#자전거#react$/)
   })
 
-  it('displays excerpts when available', () => {
-    render(<PostList posts={mockPosts} />)
+  it('태그를 누르면 글이 아니라 그 태그로 간다', () => {
+    const openCard = jest.fn()
+    render(
+      <div onClick={openCard}>
+        <PostList posts={[post({ tags: ['자전거'] })]} />
+      </div>
+    )
+    const browserFollowsLink = fireEvent.click(screen.getByText('#자전거'))
 
-    expect(
-      screen.getByText('This is a test excerpt for the first post.')
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('A cycling adventure through Seoul streets.')
-    ).toBeInTheDocument()
-
-    // Third post has no excerpt
-    const excerpts = screen.getAllByTestId('post-excerpt')
-    expect(excerpts).toHaveLength(2)
+    expect(mockPush.mock.calls).toEqual([
+      [`/tags#${encodeURIComponent('자전거')}`],
+    ])
+    expect(browserFollowsLink).toBe(false)
+    expect(openCard).not.toHaveBeenCalled()
   })
 
-  it('renders tags with correct variants', () => {
-    render(<PostList posts={mockPosts} />)
-
-    // Check if tags are rendered
-    expect(screen.getByText('#javascript')).toBeInTheDocument()
-    expect(screen.getByText('#react')).toBeInTheDocument()
-    expect(screen.getByText('#자전거')).toBeInTheDocument()
-    expect(screen.getByText('#game')).toBeInTheDocument()
-  })
-
-  it('handles tag clicks correctly', () => {
-    render(<PostList posts={mockPosts} />)
-
-    const javascriptTag = screen.getByText('#javascript')
-    fireEvent.click(javascriptTag)
-
-    expect(mockPush).toHaveBeenCalledWith('/tags#javascript')
-  })
-
-  it('prevents event propagation on tag clicks', () => {
-    render(<PostList posts={mockPosts} />)
-
-    const postItem = screen.getAllByTestId('post-item')[0]
-    const javascriptTag = screen.getByText('#javascript')
-
-    // Mock click event to check event handling
-    const mockStopPropagation = jest.fn()
-    const mockPreventDefault = jest.fn()
-
-    const clickEvent = new MouseEvent('click', { bubbles: true })
-    Object.defineProperty(clickEvent, 'stopPropagation', {
-      value: mockStopPropagation,
-    })
-    Object.defineProperty(clickEvent, 'preventDefault', {
-      value: mockPreventDefault,
-    })
-
-    fireEvent.click(javascriptTag)
-
-    // Verify navigation was called
-    expect(mockPush).toHaveBeenCalledWith('/tags#javascript')
-  })
-
-  it('handles empty posts array', () => {
+  it('글이 없으면 카드를 그리지 않는다', () => {
     render(<PostList posts={[]} />)
-
-    const postList = screen.getByTestId('post-list')
-    expect(postList).toBeInTheDocument()
-
-    const postItems = screen.queryAllByTestId('post-item')
-    expect(postItems).toHaveLength(0)
-  })
-
-  it('filters out invalid tags', () => {
-    const postsWithInvalidTags: Post[] = [
-      {
-        slug: 'test-post-invalid-tags',
-        frontMatter: {
-          title: 'Test Post with Invalid Tags',
-          date: '2024-08-14',
-          tags: ['valid-tag', 'undefined', '', 'another-valid-tag'],
-          category: 'Test',
-        },
-      },
-    ]
-
-    render(<PostList posts={postsWithInvalidTags} />)
-
-    expect(screen.getByText('#valid-tag')).toBeInTheDocument()
-    expect(screen.getByText('#another-valid-tag')).toBeInTheDocument()
-    expect(screen.queryByText('#undefined')).not.toBeInTheDocument()
-    expect(screen.queryByText('#')).not.toBeInTheDocument()
-  })
-
-  it('cleans TOC content from excerpts', () => {
-    const postsWithTOC: Post[] = [
-      {
-        slug: 'post-with-toc',
-        frontMatter: {
-          title: 'Post with TOC',
-          date: '2024-08-14',
-          tags: ['test'],
-        },
-        excerpt: '목차 ```toc``` This is the real content after TOC.',
-      },
-    ]
-
-    render(<PostList posts={postsWithTOC} />)
-
-    expect(
-      screen.getByText('This is the real content after TOC.')
-    ).toBeInTheDocument()
-    expect(screen.queryByText('목차')).not.toBeInTheDocument()
-  })
-
-  it('applies correct badge variants based on tag content', () => {
-    render(<PostList posts={mockPosts} />)
-
-    // Check if tags are rendered with correct text content
-    const devTags = screen.getByText('#javascript')
-    expect(devTags).toBeInTheDocument()
-
-    const bicycleTags = screen.getByText('#자전거')
-    expect(bicycleTags).toBeInTheDocument()
-
-    const gameTags = screen.getByText('#game')
-    expect(gameTags).toBeInTheDocument()
-
-    // Verify tags are rendered as interactive elements (cursor-pointer)
-    expect(devTags).toHaveClass('cursor-pointer')
-    expect(bicycleTags).toHaveClass('cursor-pointer')
-    expect(gameTags).toHaveClass('cursor-pointer')
-  })
-
-  it('handles invalid date gracefully', () => {
-    const postsWithInvalidDate: Post[] = [
-      {
-        slug: 'post-invalid-date',
-        frontMatter: {
-          title: 'Post with Invalid Date',
-          date: 'invalid-date-string',
-          tags: ['test'],
-        },
-      },
-    ]
-
-    render(<PostList posts={postsWithInvalidDate} />)
-
-    // Should fallback to original date string or show error format
-    const dateElement = screen.getByTestId('post-date')
-    expect(dateElement).toBeInTheDocument()
-    // The formatDate function should handle invalid dates gracefully
-    expect(dateElement.textContent).toBeTruthy()
-  })
-
-  it('has proper accessibility attributes', () => {
-    render(<PostList posts={mockPosts} />)
-
-    // Check for semantic HTML structure
-    const articles = screen.getAllByRole('article')
-    expect(articles).toHaveLength(3)
-
-    // Check for proper link structure
-    const links = screen.getAllByRole('link')
-    expect(links.length).toBeGreaterThan(0)
-
-    // Check for time elements
-    const timeElements = screen.getAllByTestId('post-date')
-    expect(timeElements).toHaveLength(3)
+    expect(screen.getByTestId('post-list')).toBeInTheDocument()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
   })
 })

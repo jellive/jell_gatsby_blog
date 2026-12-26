@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import { projects } from '@/lib/projects'
 import ProjectCard from '@/components/ProjectCard'
 import { siteConfig } from '@/lib/config'
+import { pageAlternates } from '@/lib/page-alternates'
 
 export const metadata: Metadata = {
   title: 'Projects',
   description: 'Jell이 만들고 있는 프로젝트들을 소개합니다.',
+  alternates: pageAlternates(`${siteConfig.siteUrl}/projects`),
   openGraph: {
     title: `Projects | ${siteConfig.title}`,
     description: 'Jell이 만들고 있는 프로젝트들을 소개합니다.',

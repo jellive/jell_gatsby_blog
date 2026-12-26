@@ -39,9 +39,10 @@ export default defineConfig({
   /* Global test timeout */
   timeout: 90000,
 
-  /* Expect timeout for assertions */
+  /* 개발 서버는 태그 페이지를 열 때마다 모든 글을 다시 변환한다. 여러 시험이 겹치면
+     링크를 누르고 화면이 바뀌기까지 10초를 넘긴다. */
   expect: {
-    timeout: 15000,
+    timeout: 30000,
   },
 
   /* Configure projects for major browsers - focus on chromium for development */

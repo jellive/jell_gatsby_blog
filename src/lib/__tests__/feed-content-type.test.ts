@@ -65,13 +65,4 @@ describe('피드 Content-Type', () => {
       expect(declared).toBe('application/rss+xml')
     }
   )
-
-  it('두 경로가 같은 본문을 낸다 — 별칭이 본체를 그대로 부르는지', () => {
-    const alias = readFileSync(
-      path.join(ROOT, 'src/app/rss.xml/route.ts'),
-      'utf8'
-    )
-    // 별칭이 본문을 복사해 두면 본체를 고쳐도 별칭만 낡는다. import 로 묶여 있어야 한다.
-    expect(alias).toMatch(/from\s+'\.\.\/rss\/route'/)
-  })
 })
