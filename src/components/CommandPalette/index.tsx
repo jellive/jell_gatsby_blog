@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/command'
 import { Badge } from '@/components/ui/badge'
 import type { PostData } from '@/lib/markdown'
+import { postCalendarDate } from '@/lib/post-date'
 
 export type SearchablePost = Pick<PostData, 'slug' | 'frontMatter' | 'content'>
 
@@ -165,11 +166,14 @@ export default function CommandPalette({
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('ko-KR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    })
+    return (
+      postCalendarDate(dateString)?.toLocaleDateString('ko-KR', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }) ?? dateString
+    )
   }
 
   return (

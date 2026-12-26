@@ -1,9 +1,10 @@
 'use client'
 
-import React from 'react'
+import type React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { postCalendarDate } from '@/lib/post-date'
 
 export interface Post {
   slug: string
@@ -33,32 +34,29 @@ const PostList = (props: PostListProps) => {
 
   // Safe date formatting that works consistently on server and client
   const formatDate = (dateString: string): string => {
-    try {
-      const date = new Date(dateString)
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ]
+    const date = postCalendarDate(dateString)
+    if (!date) return dateString
 
-      const month = months[date.getMonth()]
-      const day = date.getDate().toString().padStart(2, '0')
-      const year = date.getFullYear()
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ]
 
-      return `${month} ${day}, ${year}`
-    } catch (error) {
-      // Fallback for invalid dates
-      return dateString
-    }
+    const month = months[date.getUTCMonth()]
+    const day = date.getUTCDate().toString().padStart(2, '0')
+    const year = date.getUTCFullYear()
+
+    return `${month} ${day}, ${year}`
   }
 
   const mapPost = posts.map((post: Post) => {
