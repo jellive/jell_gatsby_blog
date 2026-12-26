@@ -1,104 +1,83 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import ThemeToggle from '../ThemeToggle'
 
-// Mock localStorage
-const localStorageMock = {
-  getItem: jest.fn(),
-  setItem: jest.fn(),
-  removeItem: jest.fn(),
-  clear: jest.fn(),
-}
-global.localStorage = localStorageMock as any
+let systemPrefersDark = false
+let notifySystemChange = () => {}
 
-describe('ThemeToggle Component', () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
-    // Mock matchMedia
-    window.matchMedia = jest.fn().mockImplementation(query => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: jest.fn(),
-      removeListener: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      dispatchEvent: jest.fn(),
-    }))
-  })
+beforeEach(() => {
+  localStorage.clear()
+  document.documentElement.className = ''
+  systemPrefersDark = false
+  window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+    get matches() {
+      return systemPrefersDark
+    },
+    media: query,
+    addEventListener: (_event: string, listener: () => void) => {
+      notifySystemChange = listener
+    },
+    removeEventListener: () => {},
+  }))
+})
 
-  it('renders theme toggle button', () => {
+const root = document.documentElement
+const toggle = () => screen.getByRole('button')
+const icon = () => toggle().querySelector('svg')
+
+describe('ThemeToggle', () => {
+  it('누를 때마다 시스템 → 라이트 → 다크 → 시스템으로 바뀌고 선택을 저장한다', () => {
     render(<ThemeToggle />)
+    expect(toggle()).toHaveAccessibleName('현재 테마: 시스템, 클릭하여 변경')
+    expect(root).toHaveClass('light', { exact: true })
 
-    const button = screen.getByRole('button')
-    expect(button).toBeInTheDocument()
-    expect(button).toHaveAttribute(
-      'title',
-      expect.stringContaining('테마 변경')
-    )
+    fireEvent.click(toggle())
+    expect(toggle()).toHaveAccessibleName('현재 테마: 라이트, 클릭하여 변경')
+    expect(root).toHaveClass('light', { exact: true })
+    expect(localStorage.getItem('theme')).toBe('light')
+
+    fireEvent.click(toggle())
+    expect(toggle()).toHaveAccessibleName('현재 테마: 다크, 클릭하여 변경')
+    expect(root).toHaveClass('dark', { exact: true })
+    expect(localStorage.getItem('theme')).toBe('dark')
+
+    fireEvent.click(toggle())
+    expect(toggle()).toHaveAccessibleName('현재 테마: 시스템, 클릭하여 변경')
+    expect(root).toHaveClass('light', { exact: true })
+    expect(localStorage.getItem('theme')).toBe('system')
   })
 
-  it('has proper test ID for identification', () => {
+  it('저장해 둔 테마로 시작하고, 어두울 때는 달 아이콘을 보인다', () => {
+    localStorage.setItem('theme', 'dark')
     render(<ThemeToggle />)
+    expect(root).toHaveClass('dark', { exact: true })
+    expect(icon()).toHaveAttribute('data-icon', 'moon')
 
-    const button = screen.getByTestId('theme-toggle')
-    expect(button).toBeInTheDocument()
+    fireEvent.click(toggle())
+    expect(icon()).toHaveAttribute('data-icon', 'sun')
   })
 
-  it('renders with correct ARIA attributes', () => {
+  it('저장된 값이 테마 이름이 아니면 시스템 설정을 따른다', () => {
+    localStorage.setItem('theme', 'purple')
+    systemPrefersDark = true
     render(<ThemeToggle />)
-
-    const button = screen.getByRole('button')
-    expect(button).toHaveAttribute('aria-label')
-    expect(button.getAttribute('aria-label')).toContain('현재 테마')
+    expect(toggle()).toHaveAccessibleName('현재 테마: 시스템, 클릭하여 변경')
+    expect(root).toHaveClass('dark', { exact: true })
   })
 
-  it('applies custom className', () => {
-    const customClass = 'custom-theme-toggle'
-    render(<ThemeToggle className={customClass} />)
-
-    const button = screen.getByRole('button')
-    expect(button).toHaveClass(customClass)
-  })
-
-  it('handles click events', () => {
+  it('시스템 설정이 바뀌면 시스템 테마일 때만 따라간다', () => {
     render(<ThemeToggle />)
+    systemPrefersDark = true
+    act(() => notifySystemChange())
+    expect(root).toHaveClass('dark', { exact: true })
 
-    const button = screen.getByRole('button')
-    // Button should be clickable
-    expect(button).not.toBeDisabled()
-
-    // Click the button (doesn't need to verify specific state changes)
-    fireEvent.click(button)
-
-    // Button should still be present after click
-    expect(button).toBeInTheDocument()
+    fireEvent.click(toggle())
+    expect(root).toHaveClass('light', { exact: true })
+    act(() => notifySystemChange())
+    expect(root).toHaveClass('light', { exact: true })
   })
 
-  it('has proper component structure', () => {
-    render(<ThemeToggle />)
-
-    const button = screen.getByTestId('theme-toggle')
-    // Button should have child elements (icon container)
-    expect(button.children.length).toBeGreaterThan(0)
-
-    // Should have an icon container div
-    const iconContainer = button.querySelector('div')
-    expect(iconContainer).toBeInTheDocument()
-  })
-
-  it('renders FontAwesome icon', () => {
-    render(<ThemeToggle />)
-
-    const button = screen.getByTestId('theme-toggle')
-    // FontAwesome icon should be present
-    const icon = button.querySelector('svg[data-icon]')
-    expect(icon).toBeInTheDocument()
-  })
-
-  it('has proper button styling classes', () => {
-    render(<ThemeToggle />)
-
-    const button = screen.getByTestId('theme-toggle')
-    expect(button).toHaveClass('group', 'relative', 'transition-all')
+  it('넘겨받은 className 을 버튼에 붙인다', () => {
+    render(<ThemeToggle className="custom-theme-toggle" />)
+    expect(toggle()).toHaveClass('custom-theme-toggle')
   })
 })

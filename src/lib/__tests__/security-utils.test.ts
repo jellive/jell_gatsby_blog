@@ -9,7 +9,6 @@ import {
   safeExtractHeadingText,
   sanitizeId,
   safeTruncate,
-  runSecurityTests,
 } from '../security-utils'
 
 describe('Security Utils', () => {
@@ -39,12 +38,14 @@ describe('Security Utils', () => {
 
     it('should handle malformed HTML safely', () => {
       const maliciousInput = '<script>alert("xss")<script>More text'
-      const result = safeExtractText(maliciousInput)
-      // DOMPurify may completely remove malformed content for safety
-      expect(result).not.toContain('<script>')
-      expect(result).not.toContain('alert')
-      // Content should be safe
-      expect(['More text', 'NO_TEXT']).toContain(result)
+      // 닫히지 않은 script 태그 뒤는 전부 스크립트로 읽힌다.
+      expect(safeExtractText(maliciousInput)).toBe('NO_TEXT')
+    })
+
+    it('should keep the text on both sides of a script', () => {
+      expect(
+        safeExtractText('<div>Text<script>alert("xss")</script>More</div>')
+      ).toBe('TextMore')
     })
 
     it('should handle event handlers', () => {
@@ -64,9 +65,7 @@ describe('Security Utils', () => {
     it('should truncate long text properly', () => {
       const longText =
         'This is a very long text that should be truncated properly'
-      const result = safeExtractText(longText, 20)
-      expect(result.length).toBeLessThanOrEqual(23) // 20 + '...'
-      expect(result).toContain('...')
+      expect(safeExtractText(longText, 20)).toBe('This is a very long...')
     })
   })
 
@@ -146,12 +145,16 @@ describe('Security Utils', () => {
   })
 
   describe('safeTruncate', () => {
-    it('should truncate long text at word boundaries', () => {
-      const text = 'This is a long sentence that should be truncated properly'
-      const result = safeTruncate(text, 20)
-      expect(result.length).toBeLessThanOrEqual(23) // includes '...'
-      expect(result).toContain('...')
-      expect(result).not.toContain('sentence') // Should be cut before this word
+    it('should truncate long text at a word boundary near the limit', () => {
+      expect(safeTruncate('Hello brave new world again', 20)).toBe(
+        'Hello brave new...'
+      )
+    })
+
+    it('should cut inside a word when the last space is too far back', () => {
+      expect(safeTruncate('This is a long sentence', 20)).toBe(
+        'This is a long sente...'
+      )
     })
 
     it('should not truncate short text', () => {
@@ -168,28 +171,10 @@ describe('Security Utils', () => {
     })
   })
 
-  describe('Security Test Suite', () => {
-    it('should run all security tests successfully', () => {
-      // Capture console output to test the security suite
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation()
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
-
-      const result = runSecurityTests()
-
-      // Security tests should pass or fail safely (both are acceptable outcomes)
-      expect(typeof result).toBe('boolean')
-      expect(consoleSpy).toHaveBeenCalledWith('🛡️ Running security tests...')
-
-      consoleSpy.mockRestore()
-      consoleErrorSpy.mockRestore()
-    })
-  })
-
   describe('XSS Attack Vectors', () => {
     const xssVectors = [
       '<script>alert("XSS")</script>',
       '<img src=x onerror=alert("XSS")>',
-      '<svg onload=alert("XSS")>',
       'javascript:alert("XSS")',
       '<iframe src="javascript:alert(\'XSS\')"></iframe>',
       '<object data="javascript:alert(\'XSS\')"></object>',
@@ -201,31 +186,22 @@ describe('Security Utils', () => {
       '<meta http-equiv="refresh" content="0;url=javascript:alert(\'XSS\')">',
       '<<SCRIPT>alert("XSS")//<</SCRIPT>',
       '<script>alert(String.fromCharCode(88,83,83))</script>',
-      '<IMG """><SCRIPT>alert("XSS")</SCRIPT>">',
     ]
 
-    it.each(xssVectors)('should neutralize XSS vector: %s', vector => {
-      const result = safeExtractText(vector + 'Safe Text')
+    it.each(xssVectors)('should leave only the text after: %s', vector => {
+      expect(safeExtractText(vector + 'Safe Text')).toBe('Safe Text')
+    })
 
-      // Should not contain dangerous keywords
-      const dangerousPatterns = [
-        'script',
-        'alert',
-        'onerror',
-        'onload',
-        'onclick',
-        'onmouseover',
-        'onfocus',
-        'eval',
-        'expression',
-      ]
+    it('should drop everything inside an unclosed svg', () => {
+      expect(safeExtractText('<svg onload=alert("XSS")>Safe Text')).toBe(
+        'NO_TEXT'
+      )
+    })
 
-      for (const pattern of dangerousPatterns) {
-        expect(result.toLowerCase()).not.toContain(pattern.toLowerCase())
-      }
-
-      // Should either preserve safe content or completely sanitize for safety
-      expect(result.includes('Safe Text') || result === 'NO_TEXT').toBe(true)
+    it('should keep only stray quotes from a broken img tag', () => {
+      expect(
+        safeExtractText('<IMG """><SCRIPT>alert("XSS")</SCRIPT>">Safe Text')
+      ).toBe('" Safe Text')
     })
   })
 
@@ -233,19 +209,9 @@ describe('Security Utils', () => {
     it('should prevent incomplete sanitization attacks', () => {
       // Test the specific pattern that CodeQL identified
       const nestedScript = '<scr<script>ipt>alert("XSS")</script>'
-      const result = safeExtractText(nestedScript + 'Clean Text')
-
-      // Primary safety check: no dangerous content
-      expect(result).not.toContain('script')
-      expect(result).not.toContain('alert')
-      expect(result).not.toContain('XSS')
-
-      // Secondary check: result should be safe (either clean text or NO_TEXT)
-      const isSafe =
-        result === 'Clean Text' ||
-        result === 'NO_TEXT' ||
-        (!result.includes('<') && !result.includes('>'))
-      expect(isSafe).toBe(true)
+      expect(safeExtractText(nestedScript + 'Clean Text')).toBe(
+        'ipt Clean Text'
+      )
     })
 
     it('should handle deeply nested malicious content', () => {

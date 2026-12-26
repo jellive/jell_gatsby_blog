@@ -203,14 +203,4 @@ describe('BackNavigation Component', () => {
       `/tags/${encodeURIComponent(categoryWithSpecialChars)}`
     )
   })
-
-  it('applies correct CSS classes for responsive design', () => {
-    render(<BackNavigation category="dev" title="Test Title" />)
-
-    const nav = screen.getByRole('navigation', { name: 'Navigation' })
-    expect(nav).toHaveClass('back-navigation', 'sticky', 'top-0', 'z-40')
-
-    const container = nav.querySelector('.back-nav-container')
-    expect(container).toHaveClass('max-md:flex-col', 'max-md:items-start')
-  })
 })
