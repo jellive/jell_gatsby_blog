@@ -157,6 +157,13 @@ test.describe('Static export', () => {
     expect(dates).toEqual(newest)
   })
 
+  test('both feed addresses give the same feed', () => {
+    const feed = (file: string) =>
+      readExport(file).replace(/<lastBuildDate>.*?<\/lastBuildDate>/, '')
+    expect(feed('rss')).toContain('<item>')
+    expect(feed('rss') === feed('rss.xml')).toBe(true)
+  })
+
   test('header search index covers every published post', () => {
     const index: { slug: string }[] = JSON.parse(
       readExport('search-index.json')
