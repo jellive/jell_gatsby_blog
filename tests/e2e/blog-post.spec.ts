@@ -5,7 +5,7 @@ import {
   pageHeading,
   visiblePosts,
 } from './utils/navigation'
-import { ARTICLE, PHOTO_POST } from './utils/posts'
+import { ARTICLE, PHOTO_POST, TABLE_POST } from './utils/posts'
 
 const ARTICLE_URL = `https://blog.jell.kr/posts/${ARTICLE.slug}`
 
@@ -42,6 +42,60 @@ test.describe('Blog Post Features', () => {
     )
     await tagLinks.filter({ hasText: '마이그레이션' }).click()
     await expect(pageHeading(page)).toHaveText('#마이그레이션')
+  })
+
+  test('lists show their markers and tables show their rows', async ({
+    page,
+  }) => {
+    await openPost(page, TABLE_POST)
+    const body = page.getByTestId('post-body')
+
+    await expect(body.locator('ul > li').first()).toHaveCSS(
+      'list-style-type',
+      'disc'
+    )
+    await expect(body.locator('ol > li').first()).toHaveCSS(
+      'list-style-type',
+      'decimal'
+    )
+
+    const cells = await body.locator('table').evaluateAll(tables =>
+      tables.flatMap(table =>
+        [...table.querySelectorAll('th, td')].map(cell => {
+          const style = getComputedStyle(cell)
+          return {
+            line: parseFloat(style.borderBottomWidth),
+            gap: parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
+          }
+        })
+      )
+    )
+    expect(cells.length).toBeGreaterThan(20)
+    expect(cells.filter(cell => cell.line < 1 || cell.gap < 12)).toEqual([])
+  })
+
+  test('on a phone every table column can be reached', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await openPost(page, TABLE_POST)
+
+    // 넘치는 표는 자기 안에서 옆으로 밀 수 있어야 한다. 밀 수 없으면 오른쪽 칸이 잘린 채 끝난다.
+    const cut = await page
+      .getByTestId('post-body')
+      .locator('table')
+      .evaluateAll(tables =>
+        tables.flatMap((table, i) => {
+          table.scrollLeft = table.scrollWidth
+          const last = table.querySelector('tr')!.lastElementChild!
+          const right = last.getBoundingClientRect().right
+          return right > innerWidth ? [`table ${i + 1} ends at ${right}`] : []
+        })
+      )
+    expect(cut).toEqual([])
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth
+      )
+    ).toBeLessThanOrEqual(0)
   })
 
   test('table of contents lists every section and scrolls to it', async ({

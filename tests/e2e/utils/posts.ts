@@ -70,3 +70,8 @@ export const PHOTO_POST = findPost('bicycle/2018/08/24/제주도_1일차')
 
 /** 카테고리 폴더가 두 단계 이상이고 이미지가 있는 글 */
 export const NESTED_PHOTO_POST = findPost('dev/js/tip/2020/09/27/jsbundle에러')
+
+/** 칸이 다섯인 표, 점 목록, 번호 목록이 다 있는 글 */
+export const TABLE_POST = findPost(
+  'dev/2026/12/24/floorplan-to-3d-opus-5-6-vs-5-5'
+)
