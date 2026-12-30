@@ -1405,6 +1405,45 @@ a:active {
   margin-bottom: 0;
 }
 
+.blog-post-content ul {
+  list-style: disc;
+}
+
+.blog-post-content ul ul {
+  list-style: circle;
+}
+
+.blog-post-content ol {
+  list-style: decimal;
+}
+
+/* 글 폭보다 넓은 표는 잘리지 않고 자기 안에서 옆으로 밀린다 */
+.blog-post-content table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: var(--medium-paragraph-spacing) 0;
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+
+.blog-post-content th,
+.blog-post-content td {
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid var(--border-medium);
+  vertical-align: top;
+}
+
+/* 마크다운에서 정렬을 정한 칸은 그대로 둔다 */
+.blog-post-content th:not([align]) {
+  text-align: left;
+}
+
+.blog-post-content th {
+  border-bottom-width: 2px;
+}
+
 .blog-post-content blockquote {
   margin: calc(var(--medium-vertical-rhythm) * 1.5) 0;
   padding: 0 32px;
