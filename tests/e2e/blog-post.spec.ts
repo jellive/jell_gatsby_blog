@@ -203,39 +203,30 @@ test.describe('Blog Post Features', () => {
     await expect(modal).toBeHidden()
   })
 
-  test('share buttons open the network with this post address', async ({
+  test('share links carry this post address to each network', async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      const opened: string[] = []
-      Object.assign(window, { openedUrls: opened })
-      window.open = url => {
-        opened.push(String(url))
-        return null
-      }
-    })
     await openPost(page, ARTICLE)
     const share = page.getByTestId('social-share')
 
-    const lastOpened = () =>
-      page.evaluate(
-        () =>
-          (window as unknown as { openedUrls: string[] }).openedUrls.pop() ?? ''
-      )
     const networks = {
-      facebook: 'facebook.com',
-      twitter: /(twitter|x)\.com/,
-      linkedin: 'linkedin.com',
-      reddit: 'reddit.com',
+      facebook: 'www.facebook.com',
+      x: 'x.com',
+      linkedin: 'www.linkedin.com',
+      reddit: 'www.reddit.com',
       pocket: 'getpocket.com',
     }
     for (const [name, host] of Object.entries(networks)) {
-      await share.getByTestId(`share-${name}`).click()
-      const url = new URL(await lastOpened())
-      expect(url.host).toMatch(host)
+      const link = share.getByTestId(`share-${name}`)
+      await expect(link).toHaveAttribute('target', '_blank')
+      const url = new URL((await link.getAttribute('href')) ?? '')
+      expect(url.host).toBe(host)
       expect(decodeURIComponent(url.search)).toContain(ARTICLE_URL)
     }
-    await expect(share.getByTestId('share-email')).toBeVisible()
+    await expect(share.getByTestId('share-email')).toHaveAttribute(
+      'href',
+      /^mailto:/
+    )
   })
 
   test('copy button copies this post address', async ({ page }) => {

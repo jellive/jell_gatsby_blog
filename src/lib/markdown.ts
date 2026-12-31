@@ -14,7 +14,6 @@ import rehypeStringify from 'rehype-stringify'
 import { glob } from 'glob'
 import { markdownToPlainText } from './plain-text'
 import { normalizePostDate } from './post-date'
-import { safeExtractHeadingText, sanitizeId } from './security-utils'
 
 export interface PostFrontMatter {
   category: string
@@ -91,14 +90,7 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
   let transformedContent = transformImagePaths(content, filePath)
 
   // Replace both ```toc``` and [toc] patterns with TOC heading that remarkToc can recognize
-  console.log(
-    '🔍 Original content preview:',
-    transformedContent.substring(0, 200)
-  )
-
   // More flexible [toc] pattern: allows whitespace and case-insensitive
-  const beforeTocReplace =
-    transformedContent.includes('[toc]') || transformedContent.includes('[TOC]')
   transformedContent = transformedContent.replace(
     /```toc\s*```/g,
     '## Table of Contents'
@@ -107,19 +99,6 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
     /^\s*\[toc\]\s*$/gim,
     '## Table of Contents'
   )
-
-  console.log('🔧 Before [toc] replace:', beforeTocReplace)
-
-  // Debug: Check if TOC heading was inserted
-  const hasTocHeading = transformedContent.includes('## Table of Contents')
-  console.log('🎯 TOC Heading Found in Content:', hasTocHeading)
-
-  if (hasTocHeading) {
-    console.log(
-      '📄 Content after TOC replacement preview:',
-      transformedContent.substring(0, 300)
-    )
-  }
 
   // Process markdown to HTML with proper remark → rehype pipeline
   const processedContent = await unified()
@@ -147,57 +126,6 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(transformedContent)
   let htmlContent = String(processedContent)
-
-  console.log(
-    '🔍 ID Generation Debug - HTML content preview:',
-    htmlContent.substring(0, 500)
-  )
-
-  // Debug: Check if remarkToc generated any content
-  const tocInHtml = htmlContent.includes('Table of Contents')
-  console.log('🎯 remarkToc Generated TOC:', tocInHtml)
-
-  // Debug: Look for any UL elements (potential TOC)
-  const ulCount = (htmlContent.match(/<ul[^>]*>/g) || []).length
-  console.log('📝 UL Elements in HTML:', ulCount)
-
-  // Debug: Check ALL heading elements (with and without IDs)
-  const allHeadingMatches =
-    htmlContent.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/gi) || []
-  console.log('📝 All Headings Found:', allHeadingMatches.length)
-
-  // Debug: Extract heading IDs more precisely
-  const headingIDMatches: Array<{
-    index: number
-    hasId: boolean
-    id: string
-    text: string
-    fullHeading: string
-  }> = []
-  allHeadingMatches.forEach((heading, index) => {
-    const idMatch = heading.match(/id="([^"]*)"/)
-
-    // ✅ SECURITY FIX: Use safe text extraction instead of vulnerable regex
-    const safeText = safeExtractHeadingText(heading)
-    const safeIdValue = sanitizeId(idMatch?.[1])
-
-    headingIDMatches.push({
-      index,
-      hasId: Boolean(idMatch),
-      id: safeIdValue,
-      text: safeText,
-      fullHeading: heading.substring(0, 100) + '...',
-    })
-  })
-
-  console.log('🆔 Heading ID Analysis:', headingIDMatches)
-
-  // Count headings with and without IDs
-  const withIds = headingIDMatches.filter(h => h.hasId).length
-  const withoutIds = headingIDMatches.filter(h => !h.hasId).length
-  console.log(
-    `📊 ID Statistics: ${withIds} with IDs, ${withoutIds} without IDs`
-  )
 
   // Helper function to extract complete nested UL (balanced parsing)
   function extractCompleteUL(html: string, startIndex: number): string | null {
@@ -318,14 +246,6 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
     toc += '</ul>'
     tableOfContents = toc
   }
-
-  // Count TOC items for debugging
-  const tocItemCount = (tableOfContents.match(/<li[^>]*>/g) || []).length
-  console.log('📊 Final TOC Stats:', {
-    tocLength: tableOfContents.length,
-    tocItemCount,
-    hasContent: tableOfContents.length > 0,
-  })
 
   // Generate excerpt from content (first 160 characters of plain text)
   const excerpt = markdownToPlainText(content).substring(0, 160).trim()

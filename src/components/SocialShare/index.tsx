@@ -1,26 +1,16 @@
 'use client'
 
 import React, { useState } from 'react'
-import {
-  FacebookShareButton,
-  TwitterShareButton,
-  LinkedinShareButton,
-  RedditShareButton,
-  PocketShareButton,
-  EmailShareButton,
-} from 'react-share'
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome'
 import {
   faShare,
   faEnvelope,
   faLink,
   faCheck,
-  faExpand,
-  faExternalLinkAlt,
 } from '@fortawesome/free-solid-svg-icons'
 import {
   faFacebook,
-  faTwitter,
+  faXTwitter,
   faLinkedin,
   faReddit,
 } from '@fortawesome/free-brands-svg-icons'
@@ -28,8 +18,29 @@ import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import ShareModal from '@/components/ShareModal'
+import { shareLinks } from '@/lib/share-links'
 import { cn } from '@/lib/utils'
+
+const NETWORK_STYLE = {
+  Email: {
+    icon: faEnvelope,
+    className: 'hover:bg-gray-500/10 hover:text-gray-700',
+  },
+  Facebook: {
+    icon: faFacebook,
+    className: 'hover:bg-blue-600/10 hover:text-blue-700',
+  },
+  X: { icon: faXTwitter, className: 'hover:bg-sky-500/10 hover:text-sky-600' },
+  LinkedIn: {
+    icon: faLinkedin,
+    className: 'hover:bg-blue-500/10 hover:text-blue-600',
+  },
+  Reddit: {
+    icon: faReddit,
+    className: 'hover:bg-orange-500/10 hover:text-orange-600',
+  },
+  Pocket: { icon: faLink, className: 'hover:bg-red-500/10 hover:text-red-600' },
+}
 
 interface SocialShareProps {
   url: string
@@ -43,10 +54,8 @@ export default function SocialShare({
   excerpt = '',
 }: SocialShareProps) {
   const [copiedUrl, setCopiedUrl] = useState(false)
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false)
   const shareTitle = title
   const shareUrl = url
-  const shareQuote = excerpt || title
 
   const copyToClipboard = async () => {
     try {
@@ -57,71 +66,6 @@ export default function SocialShare({
       console.error('Failed to copy URL:', err)
     }
   }
-
-  const shareButtons = [
-    {
-      name: 'Email',
-      icon: faEnvelope,
-      component: EmailShareButton,
-      props: {
-        url: shareUrl,
-        subject: shareTitle,
-        body: `${shareTitle}\n\n${shareUrl}`,
-      },
-      className: 'hover:bg-gray-500/10 hover:text-gray-700',
-    },
-    {
-      name: 'Facebook',
-      icon: faFacebook,
-      component: FacebookShareButton,
-      props: {
-        url: shareUrl,
-        hashtag: '#blog',
-      },
-      className: 'hover:bg-blue-600/10 hover:text-blue-700',
-    },
-    {
-      name: 'Twitter',
-      icon: faTwitter,
-      component: TwitterShareButton,
-      props: {
-        url: shareUrl,
-        title: shareTitle,
-      },
-      className: 'hover:bg-sky-500/10 hover:text-sky-600',
-    },
-    {
-      name: 'LinkedIn',
-      icon: faLinkedin,
-      component: LinkedinShareButton,
-      props: {
-        url: shareUrl,
-        title: shareTitle,
-        summary: excerpt,
-      },
-      className: 'hover:bg-blue-500/10 hover:text-blue-600',
-    },
-    {
-      name: 'Reddit',
-      icon: faReddit,
-      component: RedditShareButton,
-      props: {
-        url: shareUrl,
-        title: shareTitle,
-      },
-      className: 'hover:bg-orange-500/10 hover:text-orange-600',
-    },
-    {
-      name: 'Pocket',
-      icon: faLink,
-      component: PocketShareButton,
-      props: {
-        url: shareUrl,
-        title: shareTitle,
-      },
-      className: 'hover:bg-red-500/10 hover:text-red-600',
-    },
-  ]
 
   return (
     <Card
@@ -139,16 +83,6 @@ export default function SocialShare({
             Share this post
           </h4>
           <div className="ml-auto flex items-center gap-2">
-            {/* <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsShareModalOpen(true)}
-              className="h-8 gap-2 text-xs"
-              title="모달에서 공유하기"
-            >
-              <Fa icon={faExpand} className="text-xs" />
-              모달로 공유
-            </Button> */}
             <Badge variant="secondary" className="text-xs">
               Social
             </Badge>
@@ -204,35 +138,38 @@ export default function SocialShare({
           </div>
 
           <div className="grid grid-cols-3 gap-2 max-md:grid-cols-2">
-            {shareButtons.map(
-              ({ name, icon, component: ShareComponent, props, className }) => (
-                <ShareComponent
-                  key={name}
-                  {...props}
-                  aria-label={`${name}으로 공유하기`}
-                  className="w-full"
-                  data-testid={`share-${name.toLowerCase()}`}
-                >
+            {shareLinks({ url: shareUrl, title: shareTitle }).map(
+              ({ name, href }) => {
+                const { icon, className } =
+                  NETWORK_STYLE[name as keyof typeof NETWORK_STYLE]
+                return (
                   <Button
+                    key={name}
                     asChild
                     variant="outline"
                     size="sm"
                     className={cn(
-                      'h-10 min-h-[inherit] w-full justify-start gap-2',
+                      'h-10 w-full justify-start gap-2',
                       'border-border/50 hover:border-border',
                       'transition-all duration-200 hover:scale-105',
                       className
                     )}
                   >
-                    <span>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${name}으로 공유하기`}
+                      data-testid={`share-${name.toLowerCase()}`}
+                    >
                       <Fa icon={icon} className="text-sm" />
                       <span className="truncate text-sm font-medium">
                         {name}
                       </span>
-                    </span>
+                    </a>
                   </Button>
-                </ShareComponent>
-              )
+                )
+              }
             )}
           </div>
         </div>
@@ -248,15 +185,6 @@ export default function SocialShare({
           {excerpt && <div className="line-clamp-2 opacity-80">{excerpt}</div>}
         </div>
       </CardContent>
-
-      {/* Share Modal */}
-      <ShareModal
-        isOpen={isShareModalOpen}
-        onOpenChange={setIsShareModalOpen}
-        url={shareUrl}
-        title={shareTitle}
-        excerpt={excerpt}
-      />
     </Card>
   )
 }

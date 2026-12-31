@@ -7,9 +7,9 @@ import type { Metric } from 'web-vitals'
 export default function WebVitals() {
   useEffect(() => {
     // Dynamic import for web-vitals
-    import('web-vitals').then(({ onCLS, onFID, onFCP, onLCP, onTTFB }) => {
+    import('web-vitals').then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
       onCLS(sendToGoogleAnalytics)
-      onFID(sendToGoogleAnalytics)
+      onINP(sendToGoogleAnalytics)
       onFCP(sendToGoogleAnalytics)
       onLCP(sendToGoogleAnalytics)
       onTTFB(sendToGoogleAnalytics)
