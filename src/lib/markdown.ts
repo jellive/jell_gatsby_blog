@@ -21,6 +21,10 @@ export interface PostFrontMatter {
   title: string
   tags: string[]
   featuredImage?: string
+  /** 장부의 '쓴 것' 칸 */
+  spent?: string
+  /** 장부의 '남은 것' 칸 */
+  left?: string
 }
 
 export interface PostData {
@@ -79,10 +83,29 @@ function transformImagePaths(content: string, filePath: string): string {
   return content
 }
 
+const parsedFiles = new Map<
+  string,
+  { mtime: number; post: Promise<PostData> }
+>()
+
+/**
+ * 글 한 쪽을 그릴 때도 앞뒤 글과 관련 글을 찾느라 모든 글을 읽는다. 파일이 그대로면 앞서
+ * 변환한 결과를 다시 쓴다.
+ */
+export function parseMarkdownFile(filePath: string): Promise<PostData> {
+  const mtime = fs.statSync(filePath).mtimeMs
+  const known = parsedFiles.get(filePath)
+  if (known?.mtime === mtime) return known.post
+
+  const post = convertMarkdownFile(filePath)
+  parsedFiles.set(filePath, { mtime, post })
+  return post
+}
+
 /**
  * Parse markdown file and extract frontmatter and content
  */
-export async function parseMarkdownFile(filePath: string): Promise<PostData> {
+async function convertMarkdownFile(filePath: string): Promise<PostData> {
   const fileContent = fs.readFileSync(filePath, 'utf-8')
   const { data: frontMatter, content } = matter(fileContent)
 
@@ -279,6 +302,8 @@ export async function parseMarkdownFile(filePath: string): Promise<PostData> {
       ? frontMatter.tags.filter(Boolean)
       : [],
     featuredImage: transformedFeaturedImage,
+    ...(frontMatter?.spent && { spent: String(frontMatter.spent) }),
+    ...(frontMatter?.left && { left: String(frontMatter.left) }),
   }
 
   return {

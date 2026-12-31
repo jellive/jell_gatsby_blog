@@ -42,6 +42,8 @@ function buildFrontmatter({ title, date, category, tags }) {
     `date: '${date}'`,
     `category: '${category}'`,
     `tags: [${tagList}]`,
+    "spent: '' # 장부의 '쓴 것' 칸. 비워 두면 빈칸으로 나온다",
+    "left: '' # 장부의 '남은 것' 칸",
     '---',
   ].join('\n')
 }

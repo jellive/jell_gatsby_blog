@@ -13,6 +13,8 @@ tags:
     'ai-tools',
     'second-brain',
   ]
+spent: '아침마다 30분'
+left: '아침마다 5분'
 ---
 
 ## 목차

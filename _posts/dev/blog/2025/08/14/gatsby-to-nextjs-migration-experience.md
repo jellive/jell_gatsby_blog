@@ -3,6 +3,8 @@ title: 'Gatsby에서 Next.js로 마이그레이션하며 배운 것들 - 성공�
 date: '2025-08-14'
 category: 'Blog'
 tags: ['Gatsby', 'Next.js', '마이그레이션', '개발', 'React']
+spent: 'Gatsby'
+left: 'Next.js, 품은 많이 듦'
 ---
 
 ## 서론: 더 나은 기술을 향한 도전

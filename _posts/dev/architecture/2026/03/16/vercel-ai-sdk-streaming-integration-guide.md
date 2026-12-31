@@ -5,6 +5,8 @@ date: 2026-03-16 13:00:00 +0900
 categories: [dev, architecture]
 tags: [architecture, vercel-ai-sdk, streaming, nextjs, gemini, react, hooks]
 description: 'Couple Planner에서 Vercel AI SDK의 streamText 패턴과 재사용 가능한 useAIStream 훅으로 3개의 AI 기능을 빠르게 구현한 과정'
+spent: '직접 짠 마크다운 파서'
+left: '기능 세 개'
 ---
 
 Couple Planner를 만들면서 AI 기능을 추가해야 할 시점이 왔다. 데이트 코스 추천, 선물 추천, 커플 싸움 심판(!)까지. 세 가지를 붙여야 하는데, 각각 따로 만들면 코드가 세 배로 늘어난다. 나쁜 예감이 들었다.

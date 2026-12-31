@@ -10,6 +10,8 @@ tags:
     'conditional-statements',
     'best-practices',
   ]
+spent: '줄줄이 if문'
+left: '객체 하나'
 ---
 
 개발하다 보면 if문이 줄줄이 이어지는 코드를 자주 마주치게 됩니다. 처음엔 두세 개라 괜찮은데, 조건이 하나씩 늘어날수록 점점 손대기 싫은 코드가 됩니다.

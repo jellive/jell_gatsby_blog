@@ -5,6 +5,8 @@ date: 2026-03-16 12:00:00 +0900
 categories: [dev, architecture]
 tags: [architecture, nextjs, supabase, realtime, websocket, tanstack-query, pwa]
 description: 'Couple Planner 앱에서 Supabase Realtime으로 두 사용자 간 실시간 동기화를 구현하고, 낙관적 업데이트와 충돌 해결까지 처리한 과정'
+spent: '새로고침'
+left: '5초 안의 충돌 감지'
 ---
 
 커플 앱을 만들면서 처음에는 단순하게 생각했다. "둘이 쓰는 앱인데, 그냥 새로고침하면 되지 않나?" 그런데 막상 구현하다 보니, 두 사람이 동시에 같은 데이터를 건드리는 순간이 생각보다 훨씬 많았다. 버킷리스트를 동시에 체크하거나, 달력 일정을 각자 다른 내용으로 수정하거나. 이 글은 그 문제를 어떻게 풀었는지, 그리고 충돌 해결까지 어떻게 연결했는지에 관한 기록이다.

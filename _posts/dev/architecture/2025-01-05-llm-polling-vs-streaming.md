@@ -5,6 +5,8 @@ date: 2025-01-05 14:30:00 +0900
 categories: [dev, architecture]
 tags: [architecture, llm, nestjs, flutter, vercel, polling, streaming, json]
 description: 'Cookting 앱에서 LLM 기반 레시피 생성 시 스트리밍 대신 비동기 폴링 아키텍처를 선택한 이유와 구현 전략'
+spent: '스트리밍'
+left: '안 깨지는 JSON'
 ---
 
 ## 도입: 모두가 스트리밍을 할 때, 우리는 폴링을 선택했다

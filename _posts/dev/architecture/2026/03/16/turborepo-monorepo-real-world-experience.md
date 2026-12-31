@@ -5,6 +5,7 @@ date: 2026-03-16 10:00:00 +0900
 categories: [dev, architecture]
 tags: [architecture, turborepo, monorepo, pnpm, nestjs, nextjs, flutter, cicd]
 description: 'Turborepo + pnpm workspace로 NestJS 서버, Next.js 클라이언트, Flutter 앱, AI 마이크로서비스를 하나의 모노레포로 관리한 실전 도입기'
+spent: '레포 세 개'
 ---
 
 모노레포(monorepo)는 요즘 프론트엔드 생태계에서 자주 들리는 단어지만, 실제로 "NestJS 백엔드 + Next.js 클라이언트 + Flutter 앱 + AI 마이크로서비스"를 한 레포지토리에 넣어본 경험담은 생각보다 드물다. 이 글은 냉장고 부탁해(naengbu) 프로젝트를 폴리레포(polyrepo)에서 Turborepo 모노레포로 전환한 과정을 정리한 실전 기록이다. 아름다운 성공담보다는 "이런 문제가 있었고, 이렇게 해결했다"에 집중한다.
