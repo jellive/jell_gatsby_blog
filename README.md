@@ -202,8 +202,8 @@ jell_gatsby_blog/
 
 ### Prerequisites
 
-- **Node.js** 20+
-- **npm** 9+
+- **Node.js** 26+
+- **npm** 11+
 
 ### Install
 
