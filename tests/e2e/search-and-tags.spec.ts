@@ -16,6 +16,15 @@ const titlesOf = (posts: typeof devPosts) => posts.map(p => p.title).sort()
 const taggedOnly = (tag: string) =>
   devPosts.filter(post => post.tags.includes(tag)).length
 
+/** ⌘K 창에서 찾다가 찾기 화면으로 넘어간다 */
+async function moveOnFromQuickSearch(page: Page, query: string) {
+  await page.getByRole('button', { name: /빠른 찾기 열기/ }).click()
+  const palette = page.getByRole('dialog', { name: '빠른 찾기' })
+  await palette.getByRole('combobox').fill(query)
+  await palette.getByText(`찾기 화면에서 "${query}" 보기`).click()
+  await expect(palette).toBeHidden()
+}
+
 const shownTitles = async (page: Page) => (await postTitles(page)).sort()
 
 test.describe('Search', () => {
@@ -27,11 +36,11 @@ test.describe('Search', () => {
     page,
   }) => {
     await expect(page).toHaveTitle(/^Search \|/)
-    await expect(pageHeading(page)).toHaveText('Search')
+    await expect(pageHeading(page)).toHaveText('찾기')
     await expect(page.getByTestId('search-input')).toBeFocused()
 
-    await expect(page.getByTestId('search-results')).toContainText(
-      'Showing all posts'
+    await expect(page.locator('#main-content').getByRole('status')).toHaveText(
+      `모든 글 ${devPosts.length}편`
     )
     await expect(visiblePosts(page)).toHaveCount(devPosts.length)
   })
@@ -62,7 +71,7 @@ test.describe('Search', () => {
     await page.getByTestId('search-input').fill(query)
     await expect(page.getByTestId('no-search-results')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Title + Content' }).click()
+    await page.getByRole('button', { name: '제목과 본문' }).click()
     await expect(visiblePosts(page)).toHaveCount(expected.length)
     expect(await shownTitles(page)).toEqual(titlesOf(expected))
   })
@@ -72,16 +81,17 @@ test.describe('Search', () => {
   }) => {
     const input = page.getByTestId('search-input')
     const results = page.getByTestId('search-results')
+    const kinds = page.getByRole('group', { name: '찾을 것' })
 
     await input.fill(KOREAN_TAG)
-    await results.getByRole('tab', { name: /^태그/ }).click()
+    await kinds.getByRole('button', { name: /^태그/ }).click()
     await expect(visiblePosts(page)).toHaveCount(0)
     await results.getByRole('link', { name: `#${KOREAN_TAG}` }).click()
     await expect(pageHeading(page)).toHaveText(`#${KOREAN_TAG}`)
 
     await openPage(page, '/search')
     await input.fill('bicycle')
-    await results.getByRole('tab', { name: /^카테고리/ }).click()
+    await kinds.getByRole('button', { name: /^카테고리/ }).click()
     await results.getByRole('link', { name: /^Bicycle/ }).click()
     await expect(pageHeading(page)).toHaveText('#Bicycle')
     expect(await shownTitles(page)).toEqual(
@@ -98,8 +108,46 @@ test.describe('Search', () => {
     )
     await expect(visiblePosts(page)).toHaveCount(0)
 
-    await page.getByRole('button', { name: 'Clear search' }).click()
+    await page.getByRole('button', { name: '검색어 지우기' }).press('Enter')
     await expect(page.getByTestId('search-input')).toHaveValue('')
+    await expect(page.getByTestId('search-input')).toBeFocused()
+    await expect(visiblePosts(page)).toHaveCount(devPosts.length)
+  })
+
+  test('an address with a search word shows its results', async ({ page }) => {
+    await openPage(page, '/search?q=gatsby')
+    await expect(page.getByTestId('search-input')).toHaveValue('gatsby')
+    expect(await shownTitles(page)).toEqual(
+      titlesOf(devPosts.filter(post => /gatsby/i.test(post.title)))
+    )
+  })
+
+  test('a word only the body has is still found after moving on from the quick search', async ({
+    page,
+  }) => {
+    const query = '오버엔지니어링'
+    const expected = devPosts.filter(post => post.body.includes(query))
+    expect(devPosts.filter(post => post.title.includes(query))).toEqual([])
+
+    await moveOnFromQuickSearch(page, query)
+    await expect(page.getByTestId('search-input')).toHaveValue(query)
+    await expect(visiblePosts(page)).toHaveCount(expected.length)
+    expect(await shownTitles(page)).toEqual(titlesOf(expected))
+  })
+
+  test('going back to the address without a search word empties the search', async ({
+    page,
+  }) => {
+    await moveOnFromQuickSearch(page, 'gatsby')
+    await expect(page.getByTestId('search-input')).toHaveValue('gatsby')
+
+    await page.goBack()
+    await expect(page).toHaveURL('/search')
+    await expect(page.getByTestId('search-input')).toHaveValue('')
+    await expect(page.getByRole('button', { name: '제목만' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
     await expect(visiblePosts(page)).toHaveCount(devPosts.length)
   })
 
@@ -122,10 +170,10 @@ test.describe('Tags', () => {
   test('tags page lists every tag with its post count', async ({ page }) => {
     await openPage(page, '/tags')
     await expect(page).toHaveTitle(/^Tags \|/)
-    await expect(pageHeading(page)).toHaveText('All Tags')
+    await expect(pageHeading(page)).toHaveText('태그')
 
     const expected = allTags(devPosts)
-      .map(tag => `${tag}${taggedOnly(tag)}`)
+      .map(tag => `${tag} ${taggedOnly(tag)}`)
       .sort()
     const shown = await page.getByTestId('tag-item').allTextContents()
     expect(shown.sort()).toEqual(expected)
@@ -146,7 +194,7 @@ test.describe('Tags', () => {
     const fontSize = (tag: string, count: number) =>
       page
         .getByTestId('tag-item')
-        .getByText(`${tag}${count}`, { exact: true })
+        .getByRole('link', { name: `${tag} ${count}`, exact: true })
         .evaluate(el => parseFloat(getComputedStyle(el).fontSize))
     expect(await fontSize(most.tag, most.count)).toBeGreaterThan(
       await fontSize(least.tag, least.count)
@@ -173,21 +221,8 @@ test.describe('Tags', () => {
     })
   }
 
-  test('a Korean tag on a post card opens that tag, and back returns to the list', async ({
-    page,
-  }) => {
-    await openPage(page, '/')
-    const tag = visiblePosts(page)
-      .getByTestId('post-tags')
-      .getByText(/^#[가-힣]+$/)
-      .first()
-    const name = (await tag.textContent()) ?? ''
-    await tag.click()
-
-    await expect(pageHeading(page)).toHaveText(name)
-    await expect(page).toHaveURL(`/tags/${encodeURIComponent(name.slice(1))}`)
-
-    await page.goBack()
-    await expect(page).toHaveURL('/')
+  test('an address with the old #tag form opens that tag', async ({ page }) => {
+    await page.goto(`/tags#${encodeURIComponent(KOREAN_TAG)}`)
+    await expect(pageHeading(page)).toHaveText(`#${KOREAN_TAG}`)
   })
 })

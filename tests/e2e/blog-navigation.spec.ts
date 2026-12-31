@@ -8,82 +8,112 @@ import {
 } from './utils/navigation'
 import { ARTICLE, devPosts } from './utils/posts'
 
-const POSTS_PER_PAGE = 12
+const newestFirst = [...devPosts].sort(
+  (a, b) => b.date.getTime() - a.date.getTime()
+)
 
 test.describe('Blog Navigation', () => {
-  test('homepage lists the newest posts first', async ({ page }) => {
+  test('homepage is one ledger with every post, newest first', async ({
+    page,
+  }) => {
     await openPage(page, '/')
 
     await expect(page).toHaveTitle('Jell의 세상 사는 이야기')
-    await expect(page.getByRole('banner')).toBeVisible()
-    await expect(
-      page.getByRole('heading', { name: 'Jell의 세상 사는 이야기', level: 1 })
-    ).toBeVisible()
-
-    await expect(visiblePosts(page)).toHaveCount(POSTS_PER_PAGE)
     await expect(
       page
-        .getByText(`${devPosts.length}개의 포스트 중`)
-        .filter({ visible: true })
-    ).toContainText(`1-${POSTS_PER_PAGE}번째 표시`)
+        .getByRole('banner')
+        .getByRole('heading', { name: 'Jell의 세상 사는 이야기', level: 1 })
+    ).toBeVisible()
 
-    const newest = [...devPosts].sort(
-      (a, b) => b.date.getTime() - a.date.getTime()
-    )
-    const newestDates = newest
-      .slice(0, POSTS_PER_PAGE)
-      .map(post => post.date.getTime())
+    await expect(visiblePosts(page)).toHaveCount(devPosts.length)
     const dateByTitle = new Map(
       devPosts.map(post => [post.title, post.date.getTime()])
     )
     const shownDates = (await postTitles(page)).map(title =>
       dateByTitle.get(title)
     )
-    expect(shownDates).toEqual(newestDates)
+    expect(shownDates).toEqual(newestFirst.map(post => post.date.getTime()))
   })
 
-  test('pagination shows a different set of posts and survives a reload', async ({
+  test('each year closes with the number of posts written that year', async ({
     page,
   }) => {
+    const years = new Map<string, number>()
+    for (const { year } of newestFirst) {
+      years.set(year, (years.get(year) ?? 0) + 1)
+    }
+
     await openPage(page, '/')
-    const firstPage = await postTitles(page)
+    await expect(page.getByText(/^\d{4}년에 쓴 글 \d+편$/)).toHaveText(
+      [...years].map(([year, count]) => `${year}년에 쓴 글 ${count}편`)
+    )
+    await expect(
+      page.getByRole('navigation', { name: '연도 색인' }).getByRole('link')
+    ).toHaveText([...years.keys()])
+  })
+
+  test('a year tab goes to that year', async ({ page }) => {
+    await openPage(page, '/')
+    const firstOf2020 = newestFirst.find(post => post.year === '2020')
+    const row = visiblePosts(page).filter({ hasText: firstOf2020?.title ?? '' })
+    await expect(row).not.toBeInViewport()
 
     await page
-      .getByRole('link', { name: '페이지 2로 이동' })
-      .filter({ visible: true })
+      .getByRole('navigation', { name: '연도 색인' })
+      .getByRole('link', { name: '2020' })
       .click()
-    await expect(page).toHaveURL('/?page=2')
-    const secondPageLink = page
-      .getByRole('link', { name: '페이지 2로 이동' })
-      .filter({ visible: true })
-    await expect(secondPageLink).toHaveAttribute('aria-current', 'page')
-
-    const secondPage = await postTitles(page)
-    expect(secondPage).toHaveLength(POSTS_PER_PAGE)
-    expect(secondPage.filter(title => firstPage.includes(title))).toEqual([])
-
-    await page.reload()
-    await expect(secondPageLink).toHaveAttribute('aria-current', 'page')
-    expect(await postTitles(page)).toEqual(secondPage)
+    await expect(row).toBeInViewport()
   })
 
-  test('header buttons open projects and tags, and the title goes home', async ({
+  test('spent and left come from the front matter and stay blank without it', async ({
     page,
   }) => {
     await openPage(page, '/')
-    const header = page.getByRole('banner')
+    const shown = await visiblePosts(page).evaluateAll(rows =>
+      rows.map(row =>
+        [...row.querySelectorAll<HTMLElement>('.title, .spent, .left')].map(
+          cell => cell.innerText.trim()
+        )
+      )
+    )
+    expect(shown.sort()).toEqual(
+      newestFirst.map(post => [post.title, post.spent, post.left]).sort()
+    )
+    expect(newestFirst.filter(post => post.spent).length).toBeGreaterThan(5)
+  })
 
-    await header.getByRole('button', { name: '태그 페이지로 이동' }).click()
-    await expect(page).toHaveURL('/tags')
-    await expect(pageHeading(page)).toHaveText('All Tags')
+  test('an address of the old numbered list opens the ledger', async ({
+    page,
+  }) => {
+    await openPage(page, '/?page=2')
+    await expect(visiblePosts(page)).toHaveCount(devPosts.length)
+  })
 
-    await header.getByRole('button', { name: '프로젝트 페이지로 이동' }).click()
-    await expect(page).toHaveURL('/projects')
-    await expect(pageHeading(page)).toHaveText('Projects')
+  test('menu opens each page and marks the current one, and the title goes home', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+    const menu = page.getByRole('navigation', { name: '주요 메뉴' })
+    const current = menu.getByRole('link').and(page.locator('[aria-current]'))
+    await expect(current).toHaveText('장부')
 
-    await header.getByRole('link', { name: /홈페이지로 이동$/ }).click()
+    for (const [name, url, heading] of [
+      ['태그', '/tags', '태그'],
+      ['만든 것', '/projects', '만든 것'],
+      ['찾기', '/search', '찾기'],
+    ] as const) {
+      await menu.getByRole('link', { name }).click()
+      await expect(page).toHaveURL(url)
+      await expect(pageHeading(page)).toHaveText(heading)
+      await expect(current).toHaveText(name)
+    }
+
+    await page
+      .getByRole('banner')
+      .getByRole('link', { name: 'Jell의 세상 사는 이야기' })
+      .click()
     await expect(page).toHaveURL('/')
-    await expect(visiblePosts(page)).toHaveCount(POSTS_PER_PAGE)
+    await expect(visiblePosts(page)).toHaveCount(devPosts.length)
   })
 
   test('header search finds a post and opens it', async ({ page }) => {
@@ -91,7 +121,7 @@ test.describe('Blog Navigation', () => {
 
     await page
       .getByRole('banner')
-      .getByRole('button', { name: '검색하기 (Cmd+K)' })
+      .getByRole('button', { name: /빠른 찾기 열기/ })
       .click()
     const palette = page.getByRole('dialog')
     await palette
@@ -142,78 +172,74 @@ test.describe('Blog Navigation', () => {
   test('back button returns to the page the reader came from', async ({
     page,
   }) => {
-    await openPage(page, '/?page=2')
-    const firstPost = visiblePosts(page).first()
-    const title = await firstPost
-      .getByRole('heading', { level: 2 })
-      .textContent()
-
-    await firstPost.getByRole('heading', { level: 2 }).click()
-    await expect(pageHeading(page)).toHaveText(title ?? '')
+    await openPage(page, '/tags/Bicycle')
+    const title = (await postTitles(page))[0] ?? ''
+    await visiblePosts(page).first().getByRole('link').click()
+    await expect(pageHeading(page)).toHaveText(title)
 
     await page.getByTestId('back-navigation').click()
-    await expect(page).toHaveURL('/?page=2')
-    await expect(
-      visiblePosts(page).first().getByRole('heading', { level: 2 })
-    ).toHaveText(title ?? '')
+    await expect(page).toHaveURL('/tags/Bicycle')
+    await expect(pageHeading(page)).toHaveText('#Bicycle')
   })
 
-  test('breadcrumb leads to the category and home', async ({ page }) => {
+  test('tabs above a post lead to its category and to the ledger', async ({
+    page,
+  }) => {
     await openPost(page, ARTICLE)
-    const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
-    await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
-      ARTICLE.title
-    )
+    const tabs = page.getByRole('navigation', { name: '위치' })
 
-    await breadcrumb.getByRole('link', { name: ARTICLE.category }).click()
+    await tabs.getByTestId('post-category').click()
     await expect(page).toHaveURL(`/tags/${ARTICLE.category}`)
     await expect(pageHeading(page)).toHaveText(`#${ARTICLE.category}`)
 
     await page.goBack()
-    await breadcrumb.getByRole('link', { name: 'Home' }).click()
+    await tabs.getByRole('link', { name: '장부' }).click()
     await expect(page).toHaveURL('/')
-  })
-
-  test('desktop shows the header menu and hides the bottom menu', async ({
-    page,
-  }) => {
-    await openPage(page, '/')
-    await expect(
-      page.getByRole('navigation', { name: '주요 네비게이션' })
-    ).toBeVisible()
-    await expect(
-      page.getByRole('navigation', { name: '모바일 하단 네비게이션' })
-    ).toBeHidden()
   })
 })
 
 test.describe('Blog Navigation on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-  test('bottom menu moves between home, search and tags', async ({ page }) => {
+  test('menu works with a tap', async ({ page }) => {
     await openPage(page, '/')
-    const bottomMenu = page.getByRole('navigation', {
-      name: '모바일 하단 네비게이션',
-    })
-    await expect(bottomMenu).toBeVisible()
+    const menu = page.getByRole('navigation', { name: '주요 메뉴' })
 
-    const home = bottomMenu.getByRole('link', { name: '홈으로 이동' })
-    const search = bottomMenu.getByRole('link', { name: '검색 페이지로 이동' })
-    const tags = bottomMenu.getByRole('link', { name: '태그 페이지로 이동' })
-    await expect(home).toHaveAttribute('aria-current', 'page')
-
-    await search.tap()
+    await menu.getByRole('link', { name: '찾기' }).tap()
     await expect(page).toHaveURL('/search')
-    await expect(pageHeading(page)).toHaveText('Search')
-    await expect(search).toHaveAttribute('aria-current', 'page')
-    await expect(home).not.toHaveAttribute('aria-current')
-
-    await tags.tap()
+    await menu.getByRole('link', { name: '태그' }).tap()
     await expect(page).toHaveURL('/tags')
-    await expect(pageHeading(page)).toHaveText('All Tags')
-
-    await home.tap()
+    await menu.getByRole('link', { name: '장부' }).tap()
     await expect(page).toHaveURL('/')
-    await expect(visiblePosts(page)).toHaveCount(POSTS_PER_PAGE)
+  })
+
+  test('a ledger row opens its post wherever it is tapped, and blank columns take no room', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+    const blank = newestFirst.find(post => !post.spent && !post.left)
+    const row = visiblePosts(page).filter({ hasText: blank?.title ?? '' })
+    await expect(row.getByTestId('post-spent')).toBeHidden()
+    await expect(row.getByTestId('post-left')).toBeHidden()
+
+    await row.scrollIntoViewIfNeeded()
+    const date = await row.getByTestId('post-date').boundingBox()
+    await page.touchscreen.tap((date?.x ?? 0) + 5, (date?.y ?? 0) + 5)
+    await expect(pageHeading(page)).toHaveText(blank?.title ?? '')
+  })
+
+  test('what is left keeps its column even when nothing was spent', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+    const leftEdge = async (post: (typeof devPosts)[number] | undefined) => {
+      const row = visiblePosts(page).filter({ hasText: post?.title ?? '' })
+      const box = await row.getByTestId('post-left').boundingBox()
+      return box?.x
+    }
+    const both = newestFirst.find(post => post.spent && post.left)
+    const onlyLeft = newestFirst.find(post => !post.spent && post.left)
+    expect(await leftEdge(both)).toBeGreaterThan(195)
+    expect(await leftEdge(onlyLeft)).toBe(await leftEdge(both))
   })
 })

@@ -5,6 +5,8 @@ date: 2026-03-16 11:00:00 +0900
 categories: [dev, architecture]
 tags: [architecture, nestjs, bullmq, ai, microservice, docker, redis, valkey]
 description: 'Vercel 60초 타임아웃을 극복하기 위해 NestJS + BullMQ + Valkey 기반 AI 레시피 생성 마이크로서비스를 설계하고 구축한 과정'
+spent: '타임아웃'
+left: '줄 세우기'
 ---
 
 냉장고에 있는 재료를 입력하면 AI가 레시피를 추천해주는 기능을 구현하면서, 예상보다 훨씬 복잡한 문제를 마주쳤다. AI 응답이 평균 15~30초가 걸리는데, Next.js를 배포한 Vercel의 Serverless Function에는 60초 타임아웃 제한이 있다. 이론상으로는 통과하지만, 실제로는 AI API 호출 + 네트워크 지연 + 응답 파싱을 합치면 언제든 타임아웃이 날 수 있는 아슬아슬한 상황이다.

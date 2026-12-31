@@ -83,6 +83,21 @@ describe('CommandPalette', () => {
     expect(await screen.findByText('모노레포 경험담')).toBeInTheDocument()
   })
 
+  it('맞는 글이 없으면 없다고 말한다', async () => {
+    fetchMock.mockResolvedValue({ ok: true, json: async () => posts })
+    render(<CommandPaletteProvider>본문</CommandPaletteProvider>)
+    toggle()
+    await type('없는말')
+
+    expect(
+      await screen.findByText('"없는말"에 대한 검색 결과가 없습니다')
+    ).toBeInTheDocument()
+
+    await type('기온')
+    expect(await screen.findByText('최고 기온')).toBeInTheDocument()
+    expect(screen.queryByText(/검색 결과가 없습니다/)).not.toBeInTheDocument()
+  })
+
   it('카테고리를 고르면 그 이름으로 검색한다', async () => {
     fetchMock.mockResolvedValue({ ok: true, json: async () => posts })
     render(<CommandPaletteProvider>본문</CommandPaletteProvider>)

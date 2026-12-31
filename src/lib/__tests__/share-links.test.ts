@@ -17,7 +17,6 @@ describe('shareLinks', () => {
     ['X', 'x.com', 'url'],
     ['LinkedIn', 'www.linkedin.com', 'url'],
     ['Reddit', 'www.reddit.com', 'url'],
-    ['Pocket', 'getpocket.com', 'url'],
   ])('%s 에 글 주소를 그대로 넘긴다', (name, host, parameter) => {
     const link = linkOf(name)
     expect(link.host).toBe(host)

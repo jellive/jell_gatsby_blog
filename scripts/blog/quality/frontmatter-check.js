@@ -6,6 +6,11 @@ import { CATEGORIES } from '../categories.js'
 
 const REQUIRED_FIELDS = ['title', 'date', 'category', 'tags']
 
+// 장부의 '쓴 것'·'남은 것' 칸. 없어도 된다
+const LEDGER_FIELDS = ['spent', 'left']
+// 이보다 길면 첫 화면의 좁은 칸에서 세 줄을 넘긴다
+const LEDGER_MAX_LENGTH = 24
+
 const VALID_CATEGORIES = new Set(Object.values(CATEGORIES).map(c => c.category))
 
 const DATE_PATTERNS = [
@@ -60,6 +65,19 @@ export function checkFrontmatter(content, filePath) {
       errors.push(`tags must be an array, got: ${typeof data.tags}`)
     } else if (data.tags.length === 0) {
       warnings.push('tags array is empty')
+    }
+  }
+
+  // Validate the optional ledger columns
+  for (const field of LEDGER_FIELDS) {
+    const value = data[field]
+    if (value === undefined || value === null) continue
+    if (typeof value !== 'string') {
+      errors.push(`${field} must be a string, got: ${typeof value}`)
+    } else if (value.length > LEDGER_MAX_LENGTH) {
+      warnings.push(
+        `${field} is ${value.length} characters long. Keep it within ${LEDGER_MAX_LENGTH} so the ledger column stays short`
+      )
     }
   }
 

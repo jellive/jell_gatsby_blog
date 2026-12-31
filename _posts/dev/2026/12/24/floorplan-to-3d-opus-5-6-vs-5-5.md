@@ -3,6 +3,8 @@ title: 'Opus 5.6 의 공간 이해가 5.5 보다 좋아졌는지 재 봤습니�
 date: '2026-12-24'
 category: 'Dev'
 tags: ['LLM', 'Claude', '측정', '벤치마크', 'three.js', '채점기']
+spent: '모델 24번 부름'
+left: '비겼음'
 ---
 
 2026년 12월 21일에 Claude Opus 5.6 이 나왔습니다. 발표문은 이 모델이 시각과 공간 이해가 특히

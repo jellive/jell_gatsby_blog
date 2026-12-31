@@ -5,7 +5,7 @@ import {
   pageHeading,
   visiblePosts,
 } from './utils/navigation'
-import { ARTICLE, PHOTO_POST, TABLE_POST } from './utils/posts'
+import { ARTICLE, PHOTO_POST, TABLE_POST, devPosts } from './utils/posts'
 
 const ARTICLE_URL = `https://blog.jell.kr/posts/${ARTICLE.slug}`
 
@@ -30,16 +30,13 @@ test.describe('Blog Post Features', () => {
     const metadata = page.getByTestId('post-metadata')
 
     await expect(metadata.getByTestId('post-date')).toContainText(
-      '2025년 8월 14일'
+      '2025. 8. 14.'
     )
-    await expect(metadata.getByTestId('post-category')).toContainText(
-      ARTICLE.category
-    )
+    await expect(metadata.getByTestId('post-spent')).toHaveText(ARTICLE.spent)
+    await expect(metadata.getByTestId('post-left')).toHaveText(ARTICLE.left)
 
-    const tagLinks = metadata.getByTestId('post-tags').getByRole('link')
-    await expect(tagLinks).toHaveText(
-      ARTICLE.tags.map(tag => new RegExp(`^#?${tag}$`))
-    )
+    const tagLinks = page.getByTestId('post-tags').getByRole('link')
+    await expect(tagLinks).toHaveText(ARTICLE.tags.map(tag => `#${tag}`))
     await tagLinks.filter({ hasText: '마이그레이션' }).click()
     await expect(pageHeading(page)).toHaveText('#마이그레이션')
   })
@@ -64,14 +61,14 @@ test.describe('Blog Post Features', () => {
         [...table.querySelectorAll('th, td')].map(cell => {
           const style = getComputedStyle(cell)
           return {
-            line: parseFloat(style.borderBottomWidth),
+            line: style.boxShadow !== 'none',
             gap: parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
           }
         })
       )
     )
     expect(cells.length).toBeGreaterThan(20)
-    expect(cells.filter(cell => cell.line < 1 || cell.gap < 12)).toEqual([])
+    expect(cells.filter(cell => !cell.line || cell.gap < 12)).toEqual([])
   })
 
   test('on a phone every table column can be reached', async ({ page }) => {
@@ -81,11 +78,11 @@ test.describe('Blog Post Features', () => {
     // 넘치는 표는 자기 안에서 옆으로 밀 수 있어야 한다. 밀 수 없으면 오른쪽 칸이 잘린 채 끝난다.
     const cut = await page
       .getByTestId('post-body')
-      .locator('table')
-      .evaluateAll(tables =>
-        tables.flatMap((table, i) => {
-          table.scrollLeft = table.scrollWidth
-          const last = table.querySelector('tr')!.lastElementChild!
+      .locator('.table-scroll')
+      .evaluateAll(boxes =>
+        boxes.flatMap((box, i) => {
+          box.scrollLeft = box.scrollWidth
+          const last = box.querySelector('tr')!.lastElementChild!
           const right = last.getBoundingClientRect().right
           return right > innerWidth ? [`table ${i + 1} ends at ${right}`] : []
         })
@@ -103,7 +100,7 @@ test.describe('Blog Post Features', () => {
   }) => {
     await openPost(page, ARTICLE)
 
-    const toc = page.getByTestId('toc-outside')
+    const toc = page.getByTestId('toc')
     const links = toc.getByRole('link')
     const sections = page.getByTestId('post-body').locator('h2, h3')
     const sectionTitles = await sections.allTextContents()
@@ -128,24 +125,75 @@ test.describe('Blog Post Features', () => {
     )
   })
 
-  test('table of contents can be opened inside the post on narrower screens', async ({
+  test('table of contents stays beside the text and folds on a phone', async ({
     page,
   }) => {
-    // 1280px 부터는 옆에 고정된 목차가 있다.
-    await page.setViewportSize({ width: 1100, height: 800 })
+    const toc = page.getByTestId('toc')
+    const conclusion = toc.getByRole('link', { name: '결론', exact: true })
+
+    await page.setViewportSize({ width: 1280, height: 800 })
     await openPost(page, ARTICLE)
-    await expect(page.getByTestId('toc-outside')).toBeHidden()
-    const inside = page.getByTestId('toc-inside')
-    await expect(inside).toBeHidden()
+    const side = await toc.boundingBox()
+    const text = await page
+      .getByTestId('post-body')
+      .locator('> p')
+      .first()
+      .boundingBox()
+    expect((side?.x ?? 0) + (side?.width ?? 0)).toBeLessThanOrEqual(
+      text?.x ?? 0
+    )
 
-    await page.getByRole('button', { name: 'TOC 보기' }).click()
-    await expect(inside).toBeVisible()
-    await expect(
-      inside.getByRole('link', { name: '결론', exact: true })
-    ).toBeVisible()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(conclusion).toBeHidden()
+    await toc.getByRole('button', { name: /펼치기$/ }).click()
+    await expect(conclusion).toBeVisible()
+    await toc.getByRole('button', { name: /접기$/ }).click()
+    await expect(conclusion).toBeHidden()
+  })
 
-    await page.getByRole('button', { name: 'TOC 숨기기' }).click()
-    await expect(inside).toBeHidden()
+  for (const width of [390, 1440]) {
+    test(`text sits on the ruled lines at ${width}px, also after code, tables and images`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      for (const post of [ARTICLE, TABLE_POST, PHOTO_POST]) {
+        await openPost(page, post)
+        await page.evaluate(() => document.fonts.ready)
+        const off = await page.getByTestId('post-body').evaluate(body => {
+          const row = parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue('--r')
+          )
+          const top = body.getBoundingClientRect().top
+          return [...body.children].flatMap(el => {
+            const rows = (el.getBoundingClientRect().top - top) / row
+            const error = Math.abs(rows - Math.round(rows)) * row
+            return error > 1 ? [`${el.tagName} ${error.toFixed(1)}px`] : []
+          })
+        })
+        expect(off, post.slug).toEqual([])
+      }
+    })
+  }
+
+  test('code and tables wider than the page can be scrolled with the keyboard', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openPost(page, TABLE_POST)
+    const blocks = page.getByTestId('post-body').locator('pre, .table-scroll')
+    const unreachable = () =>
+      blocks.evaluateAll(elements =>
+        elements
+          .filter(el => el.scrollWidth > el.clientWidth !== (el.tabIndex === 0))
+          .map(el => el.textContent.slice(0, 40))
+      )
+    expect(
+      await blocks.evaluateAll(
+        elements =>
+          elements.filter(el => el.scrollWidth > el.clientWidth).length
+      )
+    ).toBeGreaterThan(0)
+    await expect.poll(unreachable).toEqual([])
   })
 
   test('code blocks are colored by syntax', async ({ page }) => {
@@ -168,9 +216,12 @@ test.describe('Blog Post Features', () => {
     const gap = await paragraphs.first().evaluate(first => {
       const next = first.nextElementSibling
       if (!next) throw new Error('첫 문단 다음 요소가 없다')
-      return (
-        next.getBoundingClientRect().top - first.getBoundingClientRect().bottom
-      )
+      const textBox = (el: Element) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return range.getBoundingClientRect()
+      }
+      return textBox(next).top - textBox(first).bottom
     })
     expect(gap).toBeGreaterThan(8)
   })
@@ -214,7 +265,6 @@ test.describe('Blog Post Features', () => {
       x: 'x.com',
       linkedin: 'www.linkedin.com',
       reddit: 'www.reddit.com',
-      pocket: 'getpocket.com',
     }
     for (const [name, host] of Object.entries(networks)) {
       const link = share.getByTestId(`share-${name}`)
@@ -240,13 +290,38 @@ test.describe('Blog Post Features', () => {
 
     await page
       .getByTestId('social-share')
-      .getByRole('button', { name: 'Copy', exact: true })
+      .getByRole('button', { name: '주소 복사' })
       .click()
-    await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: '복사했습니다' })
+    ).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute(
       'data-copied',
       ARTICLE_URL
     )
+  })
+
+  test('neighbours and related posts lead on from the end of a post', async ({
+    page,
+  }) => {
+    await openPost(page, ARTICLE)
+    const byDate = [...devPosts].sort(
+      (a, b) => a.date.getTime() - b.date.getTime()
+    )
+    const at = byDate.findIndex(post => post.slug === ARTICLE.slug)
+    const neighbours = page.getByTestId('post-neighbours')
+    await expect(neighbours.getByRole('link', { name: /^이전 글/ })).toHaveText(
+      byDate[at - 1]?.title ?? ''
+    )
+    await expect(neighbours.getByRole('link', { name: /^다음 글/ })).toHaveText(
+      byDate[at + 1]?.title ?? ''
+    )
+
+    const related = page.getByTestId('post-related').getByRole('link')
+    const title = (await related.first().textContent()) ?? ''
+    expect(title).not.toBe(ARTICLE.title)
+    await related.first().click()
+    await expect(pageHeading(page)).toHaveText(title)
   })
 
   test('comments area is on the page but stays off outside production', async ({
@@ -286,14 +361,16 @@ test.describe('Blog Post dates for a reader abroad', () => {
     page.on('pageerror', error => errors.push(error.message))
 
     await openPost(page, ARTICLE)
-    await expect(page.getByTestId('post-date')).toHaveText('2025년 8월 14일')
+    await expect(
+      page.getByTestId('post-metadata').getByTestId('post-date')
+    ).toHaveText('2025. 8. 14.')
 
     await openPage(page, `/tags/${ARTICLE.category}`)
     await expect(
       visiblePosts(page)
         .filter({ hasText: ARTICLE.title })
         .getByTestId('post-date')
-    ).toHaveText('Aug 14, 2025')
+    ).toHaveText('2025. 8. 14.')
 
     expect(errors).toEqual([])
   })

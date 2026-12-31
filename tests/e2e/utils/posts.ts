@@ -10,8 +10,13 @@ export interface SourcePost {
   slug: string
   title: string
   date: Date
+  /** 글에 적힌 해. 시간대로 옮겨 세지 않는다 */
+  year: string
   category: string
   tags: string[]
+  /** 장부의 '쓴 것'·'남은 것' 칸. 안 적은 글은 빈 문자열 */
+  spent: string
+  left: string
   body: string
 }
 
@@ -30,8 +35,11 @@ function readPosts(directory: string): SourcePost[] {
         slug: file.replace(/\.md$/, ''),
         title: data.title,
         date: new Date(data.date),
+        year: data.date.slice(0, 4),
         category: data.category,
         tags: (data.tags ?? []).filter(Boolean),
+        spent: data.spent ?? '',
+        left: data.left ?? '',
         body: content,
       }
     })

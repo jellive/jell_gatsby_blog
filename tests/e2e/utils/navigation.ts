@@ -15,16 +15,13 @@ export async function openPage(page: Page, url: string): Promise<void> {
 export const openPost = (page: Page, post: SourcePost) =>
   openPage(page, `/posts/${encodeURI(post.slug)}`)
 
-/**
- * 홈은 데스크톱용과 모바일용 목록을 둘 다 그려 놓고 CSS 로 하나를 숨긴다.
- * 지금 화면에 보이는 쪽만 고른다.
- */
+/** 장부에서 글 하나를 적은 줄 */
 export const visiblePosts = (page: Page): Locator =>
   page.getByTestId('post-item').filter({ visible: true })
 
 export const postTitles = (page: Page): Promise<string[]> =>
-  visiblePosts(page).getByRole('heading', { level: 2 }).allTextContents()
+  visiblePosts(page).getByRole('link').allTextContents()
 
-/** 사이트 제목(헤더의 h1)이 아니라 본문의 h1 */
+/** 홈에서는 사이트 이름이 h1 이다. 그것 말고 본문의 h1 */
 export const pageHeading = (page: Page): Locator =>
   page.locator('#main-content').getByRole('heading', { level: 1 })

@@ -6,6 +6,8 @@ categories: [dev, architecture]
 tags:
   [architecture, flutter, clean-architecture, webview, bridge, fcm, deeplink]
 description: 'Cookting Flutter 앱에서 Clean Architecture를 적용하고, WebView Bridge로 Next.js와 양방향 통신을 구현한 실전 경험기'
+spent: '애플 로그인 고민'
+left: 'WebView 다리 하나'
 ---
 
 냉장고 재료 관리 앱 **쿡팅(Cookting)**을 만들면서 꽤 오랜 시간 고민했던 주제가 있다. 바로 "어디까지 네이티브로 만들고, 어디서부터 웹을 가져올 것인가"라는 경계 문제다.

@@ -1,83 +1,50 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect } from 'react'
-import CommandPalette, { type SearchablePost } from './index'
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from 'react'
+import dynamic from 'next/dynamic'
+import { fetchSearchIndex, type SearchEntry } from '@/lib/search-index'
 
-interface CommandPaletteContextType {
-  isOpen: boolean
-  openPalette: () => void
-  closePalette: () => void
-  togglePalette: () => void
-  allPosts: SearchablePost[]
-  setAllPosts: (posts: SearchablePost[]) => void
-}
+// 처음 열 때 받는다. 대부분은 열지 않고 글만 읽고 나간다.
+const CommandPalette = dynamic(() => import('./index'), { ssr: false })
 
-const CommandPaletteContext = createContext<
-  CommandPaletteContextType | undefined
->(undefined)
+const PaletteContext = createContext({ openPalette: () => {} })
 
-// Default values for SSR/static rendering
-const defaultContextValue: CommandPaletteContextType = {
-  isOpen: false,
-  openPalette: () => {},
-  closePalette: () => {},
-  togglePalette: () => {},
-  allPosts: [],
-  setAllPosts: () => {},
-}
+export const useCommandPalette = () => useContext(PaletteContext)
 
-export const useCommandPalette = (): CommandPaletteContextType => {
-  const context = useContext(CommandPaletteContext)
-  // Return default values during SSR or when provider is not available
-  if (context === undefined) {
-    return defaultContextValue
-  }
-  return context
-}
-
-interface CommandPaletteProviderProps {
-  children: React.ReactNode
-}
-
-export function CommandPaletteProvider({
-  children,
-}: CommandPaletteProviderProps) {
+export function CommandPaletteProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [allPosts, setAllPosts] = useState<SearchablePost[]>([])
+  const [wasOpened, setWasOpened] = useState(false)
+  const [allPosts, setAllPosts] = useState<SearchEntry[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
 
-  const openPalette = () => setIsOpen(true)
-  const closePalette = () => setIsOpen(false)
-  const togglePalette = () => setIsOpen(prev => !prev)
+  const openPalette = () => {
+    setWasOpened(true)
+    setIsOpen(true)
+  }
 
-  // Global keyboard shortcut handler
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      // Cmd+K (Mac) or Ctrl+K (Windows/Linux)
+    const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
         event.preventDefault()
-        togglePalette()
-      }
-
-      // ESC to close
-      if (event.key === 'Escape' && isOpen) {
-        closePalette()
+        setWasOpened(true)
+        setIsOpen(open => !open)
       }
     }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
 
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen])
-
-  // 글 목록은 팔레트를 처음 열 때 받는다. 실패하면 다음에 열 때 다시 받는다.
+  // 글 목록은 처음 열 때 받는다. 실패하면 다음에 열 때 다시 받는다.
   useEffect(() => {
     if (!isOpen || allPosts.length > 0) return
 
-    fetch('/search-index.json')
-      .then(response => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json() as Promise<SearchablePost[]>
-      })
+    fetchSearchIndex()
       .then(posts => {
         setAllPosts(posts)
         setLoadFailed(false)
@@ -88,25 +55,17 @@ export function CommandPaletteProvider({
       })
   }, [isOpen, allPosts.length])
 
-  const value: CommandPaletteContextType = {
-    isOpen,
-    openPalette,
-    closePalette,
-    togglePalette,
-    allPosts,
-    setAllPosts,
-  }
-
   return (
-    <CommandPaletteContext.Provider value={value}>
+    <PaletteContext.Provider value={{ openPalette }}>
       {children}
-      {/* Global Command Palette */}
-      <CommandPalette
-        allPosts={allPosts}
-        loadFailed={loadFailed}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-      />
-    </CommandPaletteContext.Provider>
+      {wasOpened && (
+        <CommandPalette
+          allPosts={allPosts}
+          loadFailed={loadFailed}
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+        />
+      )}
+    </PaletteContext.Provider>
   )
 }

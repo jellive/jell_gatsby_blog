@@ -1,3 +1,4 @@
+import { countNames, toLedgerEntry } from '@/lib/ledger'
 import { getAllPosts } from '@/lib/markdown'
 import SearchInteractive from '@/components/SearchInteractive'
 import type { Metadata } from 'next'
@@ -12,12 +13,13 @@ export const metadata: Metadata = {
 }
 
 export default async function Search() {
-  const allPosts = await getAllPosts()
+  const posts = await getAllPosts()
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="mb-8 text-3xl font-bold">Search</h1>
-      <SearchInteractive allPosts={allPosts} />
-    </div>
+    <SearchInteractive
+      entries={posts.map(toLedgerEntry)}
+      tags={countNames(posts.flatMap(post => post.frontMatter.tags))}
+      categories={countNames(posts.map(post => post.frontMatter.category))}
+    />
   )
 }

@@ -5,7 +5,7 @@ import {
   pageHeading,
   visiblePosts,
 } from './utils/navigation'
-import { ARTICLE, PHOTO_POST, publishedPosts } from './utils/posts'
+import { ARTICLE, PHOTO_POST, devPosts, publishedPosts } from './utils/posts'
 
 test.describe('URL Routing', () => {
   test('a post opens from an address whose slashes are encoded', async ({
@@ -42,7 +42,7 @@ test.describe('URL Routing', () => {
       await expect(pageHeading(page)).toHaveText('404')
     }
 
-    await page.getByRole('link', { name: '홈으로 돌아가기' }).click()
+    await page.getByRole('link', { name: '장부로 돌아가기' }).click()
     await expect(page).toHaveURL('/')
   })
 
@@ -51,23 +51,23 @@ test.describe('URL Routing', () => {
   }) => {
     const response = await page.goto('/tags/없는-태그')
     expect(response?.status()).toBe(404)
-    await expect(pageHeading(page)).toHaveText('태그를 찾을 수 없습니다')
+    await expect(
+      page.getByRole('heading', { name: '태그를 찾을 수 없습니다' })
+    ).toBeVisible()
 
-    await page.locator('#main-content a[href^="/tags"]').click()
-    await expect(pageHeading(page)).toHaveText('All Tags')
+    await page.getByRole('link', { name: '전체 태그 보기' }).click()
+    await expect(pageHeading(page)).toHaveText('태그')
   })
 
-  test('post links on the home page follow /posts/<category>/YYYY/MM/DD/<title>', async ({
+  test('the home page links every post at its own address', async ({
     page,
   }) => {
     await openPage(page, '/')
-    const links = visiblePosts(page).getByRole('link')
-    await expect(links).not.toHaveCount(0)
-    const addresses = await links.evaluateAll(elements =>
-      elements.map(el => el.getAttribute('href') ?? '')
+    const addresses = await visiblePosts(page)
+      .getByRole('link')
+      .evaluateAll(links => links.map(link => link.getAttribute('href') ?? ''))
+    expect(addresses.map(decodeURI).sort()).toEqual(
+      devPosts.map(post => `/posts/${post.slug}`).sort()
     )
-    for (const address of addresses) {
-      expect(address).toMatch(/^\/posts\/.+\/\d{4}\/\d{2}\/\d{2}\/[^/]+$/)
-    }
   })
 })

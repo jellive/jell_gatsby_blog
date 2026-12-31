@@ -1,49 +1,39 @@
 import { getAllPosts } from '@/lib/markdown'
-import Bio from '@/components/Bio'
-import PostListWithPagination from '@/components/PostListWithPagination'
+import { groupByYear, toLedgerEntry } from '@/lib/ledger'
+import { LedgerRows, LedgerTable } from '@/components/Ledger'
 import StructuredData from '@/components/StructuredData'
 
 export default async function Home() {
   const posts = await getAllPosts()
+  const years = groupByYear(posts.map(toLedgerEntry))
 
   return (
     <>
       <StructuredData type="blog" />
-      <main className="min-h-screen pt-8 md:pt-12">
-        {/* Desktop Layout: Side-by-side Bio and Content */}
-        <div className="hidden lg:block">
-          <div className="px-content mx-auto max-w-[75vw]">
-            <div className="flex min-h-screen gap-12">
-              {/* Bio Sidebar (300px) */}
-              <aside className="w-[300px] shrink-0">
-                <div className="sticky top-[calc(var(--header-height)+var(--space-8))]">
-                  <Bio />
-                </div>
-              </aside>
-
-              {/* Main Content Area - Flexible */}
-              <div className="min-w-0 flex-1">
-                <PostListWithPagination posts={posts} postsPerPage={12} />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Layout: Stacked Bio and Content */}
-        <div className="block lg:hidden">
-          <div className="max-w-container px-content mx-auto">
-            {/* Mobile Bio */}
-            <div className="py-6">
-              <Bio />
-            </div>
-
-            {/* Mobile Content */}
-            <div>
-              <PostListWithPagination posts={posts} postsPerPage={12} />
-            </div>
-          </div>
-        </div>
-      </main>
+      <nav className="tabs" aria-label="연도 색인">
+        {years.map(({ year }) => (
+          <a key={year} href={`#y${year}`}>
+            {year}
+          </a>
+        ))}
+      </nav>
+      <div className="sheet">
+        <LedgerTable label="지금까지 쓴 글" data-testid="post-list">
+          {years.map(({ year, entries }, index) => (
+            <tbody key={year} id={`y${year}`} role="rowgroup">
+              <LedgerRows entries={entries} lead={index === 0} />
+              <tr role="row" className="total">
+                <td role="cell">{year}</td>
+                <td role="cell">
+                  {year}년에 쓴 글 {entries.length}편
+                </td>
+                <td role="cell" />
+                <td role="cell" />
+              </tr>
+            </tbody>
+          ))}
+        </LedgerTable>
+      </div>
     </>
   )
 }

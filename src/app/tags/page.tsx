@@ -1,6 +1,8 @@
-import TagsInteractive from '@/components/TagsInteractive'
 import type { Metadata } from 'next'
-import type { PostData } from '@/lib/markdown'
+import Link from 'next/link'
+import TagHashRedirect from '@/components/TagHashRedirect'
+import { countNames } from '@/lib/ledger'
+import { getAllPosts } from '@/lib/markdown'
 import { siteConfig } from '@/lib/config'
 import { pageAlternates } from '@/lib/page-alternates'
 
@@ -11,66 +13,44 @@ export const metadata: Metadata = {
   alternates: pageAlternates(`${siteConfig.siteUrl}/tags`),
 }
 
-interface TagGroup {
-  fieldValue: string
-  totalCount: number
-  posts: PostData[]
+export default async function TagsPage() {
+  const posts = await getAllPosts()
+  const counts = countNames(posts.flatMap(post => post.frontMatter.tags))
+  const most = counts[0]?.[1] ?? 1
+  const tags = counts.sort(([a], [b]) =>
+    a.toLowerCase() < b.toLowerCase() ? -1 : 1
+  )
+
+  return (
+    <div className="sheet">
+      <TagHashRedirect />
+      <header className="sheet-head">
+        <h1>태그</h1>
+        <p>
+          모두 {tags.length}개입니다. 많이 쓴 태그일수록 크게 적었습니다. 누르면
+          그 태그의 글만 모아 봅니다.
+        </p>
+      </header>
+      <ul className="tag-list" data-testid="tag-list">
+        {tags.map(([tag, count]) => (
+          <li key={tag} data-testid="tag-item">
+            <Link
+              href={`/tags/${encodeURIComponent(tag)}`}
+              prefetch={false}
+              style={{ fontSize: tagSize(count / most) }}
+            >
+              {tag} <span>{count}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
-export default async function TagsPage() {
-  // Optimize: Get all posts once and process them
-  const { getAllPosts } = await import('@/lib/markdown')
-  const allPosts = await getAllPosts()
-
-  // Extract all unique tags
-  const tagSet = new Set(allPosts.flatMap(post => post.frontMatter.tags))
-  const tags = Array.from(tagSet).sort()
-
-  // Create tag groups efficiently by grouping posts by tag
-  const tagGroups = new Map<string, PostData[]>()
-
-  // Initialize tag groups
-  tags.forEach(tag => {
-    tagGroups.set(tag, [])
-  })
-
-  // Group posts by tags in one pass
-  allPosts.forEach(post => {
-    post.frontMatter.tags.forEach(tag => {
-      if (tagGroups.has(tag)) {
-        tagGroups.get(tag)?.push(post)
-      }
-    })
-  })
-
-  // Create final groups array
-  const groups: TagGroup[] = tags.map(tag => ({
-    fieldValue: tag,
-    totalCount: tagGroups.get(tag)?.length ?? 0,
-    posts: tagGroups.get(tag) ?? [],
-  }))
-
-  // Add undefined tag group if needed (for posts without tags)
-  groups.unshift({
-    fieldValue: 'undefined',
-    totalCount: 0,
-    posts: [],
-  })
-
-  // Sort tags alphabetically
-  groups.sort((a, b) => {
-    const x = a.fieldValue.toLowerCase()
-    const y = b.fieldValue.toLowerCase()
-    if (x < y) return -1
-    if (y < x) return 1
-    return 0
-  })
-
-  // Move undefined to the beginning
-  groups.sort(a => {
-    if (a.fieldValue === 'undefined') return -1
-    return 0
-  })
-
-  return <TagsInteractive tagGroups={groups} />
+const tagSize = (share: number) => {
+  if (share >= 0.8) return 31
+  if (share >= 0.4) return 25
+  if (share >= 0.2) return 20
+  return 17
 }
