@@ -15,7 +15,8 @@ const MENU = [
 
 /** 장부의 앞표지 */
 export default function Header({ siteTitle }: { siteTitle: string }) {
-  const pathname = usePathname()
+  // 배포본은 `/tags/` 처럼 끝에 슬래시가 붙은 주소로 열린다
+  const pathname = usePathname().replace(/(.)\/$/, '$1')
   const { openPalette } = useCommandPalette()
   const [shortcut, setShortcut] = useState('⌘K')
   // 다른 쪽에는 그 쪽의 h1 이 따로 있다
@@ -41,7 +42,7 @@ export default function Header({ siteTitle }: { siteTitle: string }) {
         className="book:gap-3 -mx-1.5 flex flex-wrap items-center"
       >
         {MENU.map(({ href, name }) => {
-          const current = href === '/' ? pathname === '/' : pathname === href
+          const current = pathname === href
           return (
             <Link
               key={href}

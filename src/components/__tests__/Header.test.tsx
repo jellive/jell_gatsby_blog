@@ -61,6 +61,13 @@ describe('Header', () => {
     ])
   })
 
+  it('끝에 슬래시가 붙은 주소로 들어와도 현재 메뉴를 안다', () => {
+    renderHeader('/tags/')
+    expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent(
+      '태그'
+    )
+  })
+
   it('빠른 찾기 버튼은 검색창을 연다', async () => {
     renderHeader()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
