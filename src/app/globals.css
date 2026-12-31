@@ -1,3042 +1,1098 @@
-/* ========================================
-   Modern Tech Blog Design System
-   ======================================== */
-
-/* ===== Pretendard Font Configuration (Local) ===== */
-/* 유틸리티를 레이어 밖에 둔다. 아래 규칙들이 레이어 밖에 있어, 레이어 안의 유틸리티는
-   `p`·`h2` 같은 태그 규칙에도 진다. */
-@layer theme, base;
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/preflight.css' layer(base);
-@import 'tailwindcss/utilities.css';
-
-@plugin 'tailwindcss-animate';
+@import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark *));
 
-@utility container {
-  margin-inline: auto;
-  padding-inline: 24px;
-  @media (width >= --theme(--breakpoint-sm)) {
-    max-width: none;
-  }
-  @media (width >= 640px) {
-    max-width: 640px;
-  }
-  @media (width >= 768px) {
-    max-width: 768px;
-  }
-  @media (width >= 1024px) {
-    max-width: 1024px;
-  }
-  @media (width >= 1280px) {
-    max-width: 1280px;
-  }
-  @media (width >= 1200px) {
-    max-width: 1200px;
+/* 초록 천으로 싼 양장 장부. 색·간격은 여기서만 정하고 화면은 이름으로 쓴다. */
+:root {
+  color-scheme: light;
+
+  --cloth: #17523f;
+  --cloth-ink: #ffffff;
+  --cloth-soft: #cfe3da;
+  --corner: #b3202c;
+  --paper: #fafdfb;
+  --band: #e3f3ea;
+  --hover: #f0f9f4;
+  --rule: #8fc3ab;
+  --rule-soft: #d3eadf;
+  --edge: #dfe9e4;
+  --edge-deep: #c9d7d0;
+  --edge-last: #b4c6bd;
+  --red: #c92a37;
+  --red-line: #d2303c;
+  --pen: #173c9c;
+  --ink: #1b2420;
+  --muted: #456257;
+  --mark: #ffe680;
+  --mark-ink: #1b2420;
+
+  --tab-green: #dcefe5;
+  --tab-pink: #ffd9dc;
+  --tab-yellow: #ffe9a8;
+  --tab-blue: #cfe0ff;
+
+  --code-comment: #4c675b;
+  --code-keyword: #a61f2b;
+  --code-string: #173c9c;
+  --code-number: #84470a;
+  --code-name: #0f5a41;
+
+  /* 장부 한 줄의 높이. 글의 줄 간격이 곧 이 값이다 */
+  --r: 34px;
+  /* 요소의 맨 위에서 시작해 한 줄마다 밑줄을 긋는다 */
+  --lines: linear-gradient(to top, var(--rule-soft) 1.5px, transparent 1.5px) 0
+    0 / 100% var(--r);
+  /* 초점 테두리는 천 위에서는 노랑, 종이 위에서는 빨강 */
+  --focus: #ffe680;
+}
+
+@media (max-width: 820px) {
+  :root {
+    --r: 30px;
   }
 }
 
-/* inline: 아래 :root 에 --color-primary 처럼 같은 이름의 변수가 따로 있어 테마 값을 덮는다. */
-@theme inline {
+.dark {
+  color-scheme: dark;
+
+  --cloth: #0d3527;
+  --cloth-ink: #eef5f1;
+  --cloth-soft: #b5cfc3;
+  --corner: #7f1f28;
+  --paper: #14201b;
+  --band: #1d3028;
+  --hover: #1a2a23;
+  --rule: #2b4a3d;
+  --rule-soft: #22382f;
+  --edge: #1f3029;
+  --edge-deep: #101a16;
+  --edge-last: #0b1310;
+  --red: #ff8a92;
+  --red-line: #a8434d;
+  --pen: #a9c0ff;
+  --ink: #e3ece7;
+  --muted: #a3bcb0;
+  --mark: #6a5711;
+  --mark-ink: #fff8dc;
+
+  --tab-green: #244035;
+  --tab-pink: #4d2c32;
+  --tab-yellow: #4a3e19;
+  --tab-blue: #26375c;
+
+  --code-comment: #9ab3a7;
+  --code-keyword: #ff9aa1;
+  --code-string: #a9c0ff;
+  --code-number: #f2bd7c;
+  --code-name: #8ad8b7;
+}
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
   --breakpoint-*: initial;
-  --breakpoint-mobile: 768px;
-  --breakpoint-tablet: 1024px;
-  --breakpoint-desktop: 1280px;
-  --breakpoint-sm: 640px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;
-  --breakpoint-xl: 1280px;
-  --breakpoint-2xl: 1536px;
+  /* 이 폭부터 장부를 펼친 모양(칸 넷, 글 옆 목차)으로 놓는다 */
+  --breakpoint-book: 821px;
+}
 
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-cloth: var(--cloth);
+  --color-cloth-ink: var(--cloth-ink);
+  --color-cloth-soft: var(--cloth-soft);
+  --color-paper: var(--paper);
+  --color-band: var(--band);
+  --color-hover: var(--hover);
+  --color-rule: var(--rule);
+  --color-red: var(--red);
+  --color-red-line: var(--red-line);
+  --color-pen: var(--pen);
+  --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-mark: var(--mark);
 
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  /* 1·2·3 은 fonts.ts 가 나눠 놓은 글자 묶음이다 */
+  --font-sans:
+    var(--font-body-1), var(--font-body-2), var(--font-body-3),
+    'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-title:
+    var(--font-title-1), var(--font-title-2), var(--font-title-3),
+    'Apple SD Gothic Neo', 'Malgun Gothic', serif;
+  --font-hand:
+    var(--font-hand-1), var(--font-hand-2), var(--font-hand-3),
+    'Apple SD Gothic Neo', 'Malgun Gothic', cursive;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
+    var(--font-body-1), var(--font-body-2), var(--font-body-3), monospace;
 
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-
-  --radius-lg: 8px;
-  --radius-md: 6px;
-  --radius-sm: 4px;
-  --radius-xl: 12px;
-  --radius-pill: 999px;
-  --radius-tag: 6px;
-
-  --font-sans: Inter, Pretendard Variable, Pretendard, system-ui, sans-serif;
-  --font-heading: Outfit, Pretendard Variable, Pretendard, sans-serif;
-  --font-mono: JetBrains Mono, Fira Code, monospace;
-  --font-serif: Noto Serif KR, serif;
-
-  --text-xs: 12px;
-  --text-xs--line-height: 16px;
-  --text-xs--font-weight: 400;
-  --text-sm: 14px;
-  --text-sm--line-height: 20px;
-  --text-sm--font-weight: 400;
-  --text-base: 16px;
-  --text-base--line-height: 24px;
-  --text-base--font-weight: 400;
-  --text-lg: 18px;
-  --text-lg--line-height: 28px;
-  --text-lg--font-weight: 400;
-  --text-xl: 20px;
-  --text-xl--line-height: 28px;
-  --text-xl--font-weight: 500;
-  --text-2xl: 24px;
-  --text-2xl--line-height: 32px;
-  --text-2xl--font-weight: 600;
-  --text-3xl: 30px;
-  --text-3xl--line-height: 36px;
-  --text-3xl--font-weight: 600;
-  --text-4xl: 36px;
-  --text-4xl--line-height: 40px;
-  --text-4xl--font-weight: 600;
-  --text-5xl: 48px;
-  --text-5xl--line-height: 52px;
-  --text-5xl--font-weight: 300;
-  --text-6xl: 60px;
-  --text-6xl--line-height: 64px;
-  --text-6xl--font-weight: 300;
-
-  --leading-caption: 16px;
-  --leading-small: 20px;
-  --leading-body: 24px;
-  --leading-body-lg: 28px;
-  --leading-h4: 28px;
-  --leading-h3: 32px;
-  --leading-h2: 36px;
-  --leading-h1: 40px;
-  --leading-display: 52px;
-  --leading-tight: 1.25;
-  --leading-normal: 1.5;
-  --leading-relaxed: 1.75;
-  --leading-loose: 2;
-
-  --font-weight-light: 300;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  --spacing-content: 24px;
-
-  --container-container: 1200px;
-  --container-content: 800px;
-  --container-sidebar: 240px;
-  --container-navigation: 240px;
-  --container-main: 800px;
-  --container-aside: 240px;
-
-  --width-article-image: 120px;
-  --width-avatar-small: 24px;
-  --width-avatar-medium: 32px;
-  --width-avatar-large: 48px;
-  --width-button: 44px;
-  --width-input: 44px;
-
-  --height-article-image: 120px;
-  --height-avatar-small: 24px;
-  --height-avatar-medium: 32px;
-  --height-avatar-large: 48px;
-  --height-header: 64px;
-  --height-button: 44px;
-  --height-input: 44px;
-
-  --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
-  --background-image-gradient-conic: conic-gradient(
-    from 180deg at 50% 50%,
-    var(--tw-gradient-stops)
-  );
-
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-  --animate-spin-slow: spin-slow 10s linear infinite;
-  --animate-bounce-subtle: bounce-subtle 3s ease-in-out infinite;
-  --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-fade-up: fade-up 0.5s ease-out forwards;
-  --animate-scale-in: scale-in 0.2s ease-out;
-  --animate-slide-up: slide-up 0.4s ease-out forwards;
-  --animate-blur-in: blur-in 0.3s ease-out forwards;
-
-  --grid-template-columns-modern-3: 240px 800px 240px;
-  --grid-template-columns-modern-2: 240px 1fr;
-  --grid-template-columns-modern-main: 1fr 240px;
-  --grid-template-columns-modern-full: 1fr;
-  --grid-template-columns-modern-container: minmax(0, 1200px);
-  --grid-template-columns-medium-3: 240px 800px 240px;
-  --grid-template-columns-medium-2: 240px 1fr;
-  --grid-template-columns-medium-main: 1fr 240px;
-  --grid-template-columns-medium-full: 1fr;
-
-  @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-    }
-  }
-  @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-    }
-    to {
-      height: 0;
-    }
-  }
-  @keyframes spin-slow {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes bounce-subtle {
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-2px);
-    }
-  }
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @keyframes scale-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-  @keyframes slide-up {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @keyframes blur-in {
-    from {
-      opacity: 0;
-      filter: blur(4px);
-    }
-    to {
-      opacity: 1;
-      filter: blur(0);
-    }
-  }
-}
-
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
-}
-
-@utility glass-panel {
-  /* Legacy glass-panel - kept for compatibility, prefer surface-card */
-  @apply border-border bg-card rounded-xl border shadow-xs;
-  border-color: color-mix(in srgb, var(--border) 40%, transparent);
-}
-
-@utility surface-card {
-  /* Modern minimal surface card */
-  @apply border-border bg-card rounded-xl border shadow-xs;
-  border-color: color-mix(in srgb, var(--border) 40%, transparent);
-}
-
-@utility text-gradient {
-  @apply to-primary/70 from-primary bg-linear-to-r bg-clip-text text-transparent;
-}
-
-@utility text-gradient-accent {
-  @apply to-primary/60 from-primary bg-linear-to-r bg-clip-text text-transparent;
+  --leading-row: var(--r);
+  --spacing-row: var(--r);
 }
 
 @layer base {
-  @font-face {
-    font-family: 'Pretendard Variable';
-    src: url('/fonts/PretendardVariable.woff2') format('woff2-variations');
-    font-weight: 45 920;
-    font-style: normal;
-    font-display: swap;
-    unicode-range:
-      U+0020-007F, U+00A0-00FF, U+0100-017F, U+1E00-1EFF, U+AC00-D7AF,
-      U+1100-11FF, U+3130-318F, U+A960-A97F, U+D7B0-D7FF;
-  }
-}
-
-/* ===== Modern Tech Blog CSS Variables ===== */
-@layer base {
-  :root {
-    /* ===== Shadcn UI Variables (Modern Minimal Light Theme) ===== */
-    --background: #fafafa; /* Off-white for natural depth */
-    --foreground: #0f172a; /* Primary text color */
-    --card: #ffffff; /* Pure white cards on off-white bg */
-    --card-foreground: #0f172a; /* Text on cards */
-    --popover: #ffffff; /* White popover */
-    --popover-foreground: #0f172a; /* Text on popover */
-    --primary: #4f46e5; /* Indigo 600 - Single accent color */
-    --primary-foreground: #ffffff;
-    --secondary: #f1f5f9; /* Neutral secondary */
-    --secondary-foreground: #334155;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
-    --accent: #4f46e5; /* Same as primary for unified feel */
-    --accent-foreground: #ffffff;
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
-    --border: #e5e7eb;
-    --input: #e5e7eb;
-    --ring: #4f46e5;
-    --radius: 0.75rem; /* 12px */
-
-    /* ===== Modern Tech Semantic Colors ===== */
-    --success: #059669; /* Emerald 600 (improved contrast 4.82:1) */
-    --warning: #d97706; /* Amber 600 (improved contrast 5.93:1) */
-    --error: #dc2626; /* Red 600 (improved contrast 5.25:1) */
-    --info: #0891b2; /* Cyan 600 (improved contrast) */
-
-    /* ===== Modern Tech Background Variations ===== */
-    --bg-primary: #ffffff; /* Pure white */
-    --bg-secondary: #f8fafc; /* Surface color */
-    --bg-tertiary: #f1f5f9; /* Hover background */
-    --bg-elevated: #f8fafc; /* Cards, modals */
-    --bg-glass: rgba(248, 250, 252, 0.95); /* Backdrop blur */
-
-    /* ===== Modern Tech Text Variations ===== */
-    --text-primary: #0f172a; /* Primary text */
-    --text-secondary: #64748b; /* Secondary text */
-    --text-tertiary: #94a3b8; /* Muted text */
-
-    /* ===== Pretendard Font Variables ===== */
-    --font-korean:
-      'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo',
-      'Noto Sans KR', 'Malgun Gothic', -apple-system, BlinkMacSystemFont,
-      system-ui, sans-serif;
-    --font-code:
-      'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'SF Mono', Consolas,
-      Monaco, monospace;
-    --font-english:
-      'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont,
-      'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-
-    /* ===== Medium Style Typography ===== */
-    --font-serif:
-      'Noto Serif KR', 'Apple SD Gothic Neo', Charter, Georgia,
-      'Times New Roman', serif;
-    --font-display: var(--font-korean);
-    --text-muted: #cbd5e1; /* Very light text */
-
-    /* ===== Korean Typography Optimization (Pretendard) ===== */
-    --pretendard-body-size: 16px;
-    --pretendard-body-line-height: 1.7;
-    --pretendard-body-letter-spacing: -0.005em;
-    --pretendard-body-word-break: keep-all;
-
-    /* Typography Hierarchy (Pretendard) */
-    --pretendard-h1-size: 2.2em;
-    --pretendard-h1-weight: 700;
-    --pretendard-h2-size: 1.8em;
-    --pretendard-h2-weight: 600;
-    --pretendard-h3-size: 1.4em;
-    --pretendard-h3-weight: 600;
-    --pretendard-h4-size: 1.2em;
-    --pretendard-h4-weight: 500;
-
-    /* Mobile Responsive (Pretendard) */
-    --pretendard-mobile-size: 16px;
-    --pretendard-mobile-line-height: 1.65;
-
-    /* Dark Mode Adjustments (Pretendard) */
-    --pretendard-dark-weight: 450;
-    --pretendard-dark-letter-spacing: 0.01em;
-
-    /* ===== Medium Style Typography Variables ===== */
-    --medium-body-size: 21px;
-    --medium-body-line-height: 1.75;
-    --medium-body-letter-spacing: -0.003em;
-    --medium-paragraph-spacing: 32px;
-
-    /* Medium Heading Scale */
-    --medium-title-size: 42px;
-    --medium-title-weight: 800;
-    --medium-title-line-height: 1.15;
-    --medium-subtitle-size: 22px;
-    --medium-subtitle-weight: 400;
-    --medium-h2-size: 32px;
-    --medium-h2-weight: 700;
-    --medium-h3-size: 24px;
-    --medium-h3-weight: 600;
-
-    /* Medium Layout - 실제 Medium 크기 (1.5배 확장) */
-    --medium-content-width: 1092px; /* Original 728px * 1.5 = 1092px */
-    --medium-content-padding: 24px;
-    --medium-vertical-rhythm: 32px;
-
-    /* ===== Modern Tech Border Variations ===== */
-    --border-light: #e2e8f0; /* Light border */
-    --border-medium: #cbd5e1; /* Medium border */
-    --border-strong: #64748b; /* Dark border */
-    --border-focus: #3b82f6; /* Blue for focus */
-
-    /* ===== Modern Tech Interactive States ===== */
-    --hover-bg: #f1f5f9; /* Slate 100 hover */
-    --active-bg: #e2e8f0; /* Slate 200 active */
-    --disabled-bg: #f8fafc; /* Surface disabled */
-    --follow-button: #3b82f6; /* Blue primary button */
-    --follow-button-text: #ffffff; /* White button text */
-
-    /* ===== Modern Tech Code Highlighting ===== */
-    --code-bg: #f8fafc; /* Surface background */
-    --code-border: #e2e8f0; /* Light border */
-    --code-text: #334155; /* Slate 700 text */
-    --code-comment: #64748b; /* Secondary text */
-    --code-keyword: #0f172a; /* Primary text bold */
-    --code-string: #059669; /* Emerald 600 */
-    --code-number: #dc2626; /* Red 600 */
-    --code-function: #3b82f6; /* Blue 500 */
-
-    /* ===== Legacy Color System (Modern Tech) ===== */
-    --color-primary: #2563eb; /* Blue 600 - Improved contrast */
-    --color-primary-light: #60a5fa; /* Blue 400 */
-    --color-primary-dark: #1d4ed8; /* Blue 700 */
-    --color-accent: #0891b2; /* Cyan 600 accent - Improved contrast */
-    --color-accent-light: #22d3ee; /* Cyan 400 */
-
-    /* Neutral Colors (Modern Tech Style) */
-    --color-text-primary: #0f172a; /* Primary text */
-    --color-text-secondary: #475569; /* Slate 600 - Improved contrast (6.30:1) */
-    --color-text-tertiary: #64748b; /* Slate 500 - Still accessible */
-    --color-text-muted: #94a3b8; /* Slate 400 - Used for less important text */
-
-    /* Background Colors (Modern Tech Style) */
-    --color-bg-primary: #ffffff; /* Pure white */
-    --color-bg-secondary: #f8fafc; /* Surface color */
-    --color-bg-tertiary: #f1f5f9; /* Hover background */
-    --color-bg-elevated: #f8fafc; /* Card backgrounds */
-
-    /* Border Colors (Modern Tech Style) */
-    --color-border-light: #cbd5e1; /* Slate 300 - Improved border contrast */
-    --color-border-medium: #94a3b8; /* Slate 400 - Medium border */
-    --color-border-dark: #64748b; /* Slate 500 - Dark border */
-
-    /* Shadow System (Medium Compatible) */
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md:
-      0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-lg:
-      0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --shadow-xl:
-      0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-
-    /* Status Colors (Modern Tech Style) */
-    --color-success: #059669; /* Emerald 600 - Improved contrast (4.82:1) */
-    --color-warning: #d97706; /* Amber 600 - Improved contrast (5.93:1) */
-    --color-error: #dc2626; /* Red 600 - Improved contrast (5.25:1) */
-    --color-info: #0891b2; /* Cyan 600 - Improved contrast */
-
-    /* Interactive States (Modern Tech Style) */
-    --color-hover-bg: #f1f5f9; /* Slate 100 hover */
-    --color-active-bg: #e2e8f0; /* Slate 200 active */
-
-    /* Legacy Colors (for backward compatibility) */
-    --font-color-0: var(--color-text-primary);
-
-    /* ===== Layout Variables (Modern Tech Design System) ===== */
-
-    /* Header Heights - Modern Tech Style */
-    --header-height: 70px; /* Increased header height for better proportions */
-    --header-height-m: 70px; /* Consistent height on mobile */
-    --header-height-s: 70px; /* Consistent height on small mobile */
-
-    /* Media Query Breakpoints - Modern Tech Style */
-    --break-desktop: 1280px; /* xl: Desktop breakpoint */
-    --break-tablet: 1024px; /* lg: Tablet landscape */
-    --break-mobile: 768px; /* md: Tablet portrait */
-    --break-mobile-sm: 640px; /* sm: Mobile landscape */
-    --break-l: 1119px; /* Legacy support */
-    --break-m: 839px; /* Legacy support */
-    --break-s: 559px; /* Legacy support */
-    --break-toc: 1160px; /* Legacy support */
-
-    /* Container and Layout Widths - Modern Tech Style */
-    --container-max-width: 1200px; /* Modern container max width */
-    --sidebar-width: 240px; /* Modern sidebar width */
-    --main-width: 800px; /* Modern main content width (optimal reading) */
-    --aside-width: 240px; /* Modern aside width */
-    --navigation-width: 240px; /* Modern navigation width */
-
-    /* Spacing Scale - Modern Tech Style (4px base unit) */
-    --space-1: 4px; /* Base unit */
-    --space-2: 8px; /* 2 units */
-    --space-3: 12px; /* 3 units */
-    --space-4: 16px; /* 4 units */
-    --space-5: 20px; /* 5 units */
-    --space-6: 24px; /* 6 units (content padding) */
-    --space-8: 32px; /* 8 units */
-    --space-10: 40px; /* 10 units */
-    --space-12: 48px; /* 12 units (section margin) */
-    --space-16: 64px; /* 16 units */
-    --space-20: 80px; /* 20 units */
-    --space-24: 96px; /* 24 units */
-
-    /* Legacy spacing aliases */
-    --space-xs: var(--space-2); /* 8px */
-    --space-sm: var(--space-3); /* 12px */
-    --space-md: var(--space-4); /* 16px */
-    --space-lg: var(--space-6); /* 24px */
-    --space-xl: var(--space-8); /* 32px */
-    --space-xxl: var(--space-12); /* 48px */
-
-    /* Border Radius - Modern Tech Style */
-    --radius-sm: 4px; /* Small radius */
-    --radius-md: 6px; /* Medium radius */
-    --radius-lg: 8px; /* Large radius (default) */
-    --radius-xl: 12px; /* Extra large radius */
-    --radius-pill: 999px; /* Pill button radius */
-    --radius-tag: 6px; /* Tag radius */
-
-    /* Font Family Variables - Modern Tech Style with Korean Support */
-    --font-sans:
-      'SF Pro Display', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
-    --font-mono: 'SF Mono', 'Monaco', 'Consolas', 'Noto Sans Mono', monospace;
-    --font-serif: 'SF Pro Display', 'Noto Serif KR', Georgia, serif;
-
-    /* Legacy font aliases for backward compatibility */
-    --font-system: var(--font-sans);
-    --font-nanum-gothic: var(--font-sans);
-    --font-noto-serif-kr: var(--font-serif);
-    --font-raleway: var(--font-sans);
-
-    /* Typography Scale - Modern Tech Style */
-    --font-size-caption: 12px; /* 0.75rem - Labels, metadata */
-    --font-size-small: 14px; /* 0.875rem - Captions */
-    --font-size-body: 16px; /* 1rem - Regular text */
-    --font-size-body-lg: 18px; /* 1.125rem - Lead text */
-    --font-size-h4: 20px; /* 1.25rem - Component headers */
-    --font-size-h3: 24px; /* 1.5rem - Subsection headers */
-    --font-size-h2: 30px; /* 1.875rem - Section headers */
-    --font-size-h1: 36px; /* 2.25rem - Page titles */
-    --font-size-display: 48px; /* 3rem - Hero titles */
-
-    --line-height-caption: 16px; /* 1rem */
-    --line-height-small: 20px; /* 1.25rem */
-    --line-height-body: 24px; /* 1.5rem */
-    --line-height-body-lg: 28px; /* 1.75rem */
-    --line-height-h4: 28px; /* 1.75rem */
-    --line-height-h3: 32px; /* 2rem */
-    --line-height-h2: 36px; /* 2.25rem */
-    --line-height-h1: 40px; /* 2.5rem */
-    --line-height-display: 52px; /* 3.25rem */
-
-    --font-weight-light: 300; /* Light - Large headings */
-    --font-weight-regular: 400; /* Regular - Body text */
-    --font-weight-medium: 500; /* Medium - Buttons, emphasis */
-    --font-weight-semibold: 600; /* Semibold - Headings */
-    --font-weight-bold: 700; /* Bold - Strong emphasis */
-
-    /* Component Sizes - Modern Tech Style */
-    --article-image-size: 120px; /* Modern article image size */
-    --avatar-small: 24px; /* Modern small avatar */
-    --avatar-medium: 32px; /* Modern medium avatar */
-    --avatar-large: 48px; /* Modern large avatar */
-    --button-height: 44px; /* Modern button height */
-    --input-height: 44px; /* Modern input height */
-
-    /* Transitions */
-    --transition-fast: 0.15s ease;
-    --transition-normal: 0.3s ease;
-    --transition-slow: 0.5s ease;
-  }
-
-  /* ===== Theme System - Class-based & System Preference ===== */
-
-  /* Dark Mode - Class-based (highest priority) */
-  .dark {
-    /* ===== Shadcn UI Variables (Modern Minimal Dark Theme) ===== */
-    --background: #0a0a0f; /* Deep dark background */
-    --foreground: #f0f0f5; /* Soft white text */
-    --card: #16161d; /* Dark card surface */
-    --card-foreground: #f0f0f5; /* Soft white text on cards */
-    --popover: #16161d; /* Dark popover */
-    --popover-foreground: #f0f0f5; /* Soft white text on popover */
-    --primary: #818cf8; /* Indigo 400 */
-    --primary-foreground: #0a0a0f;
-    --secondary: #1e1e2a; /* Neutral dark secondary */
-    --secondary-foreground: #c4c4d0;
-    --muted: #1e1e2a;
-    --muted-foreground: #8888a0;
-    --accent: #818cf8; /* Same as primary for unified feel */
-    --accent-foreground: #0a0a0f;
-    --destructive: #f87171;
-    --destructive-foreground: #0a0a0f;
-    --border: #2a2a3a;
-    --input: #2a2a3a;
-    --ring: #818cf8;
-    --radius: 0.75rem;
-
-    /* ===== Modern Tech Semantic Colors (Dark) ===== */
-    --success: #34d399; /* Emerald 400 */
-    --warning: #fbbf24; /* Amber 400 */
-    --error: #f87171; /* Red 400 */
-    --info: #22d3ee; /* Cyan 400 */
-
-    /* ===== Modern Tech Background Variations (Dark) ===== */
-    --bg-primary: #0f172a; /* Slate 900 background */
-    --bg-secondary: #1e293b; /* Slate 800 surface */
-    --bg-tertiary: #334155; /* Slate 700 hover */
-    --bg-elevated: #1e293b; /* Slate 800 cards, modals */
-    --bg-glass: rgba(30, 41, 59, 0.95); /* Backdrop blur */
-
-    /* ===== Modern Tech Text Variations (Dark) ===== */
-    --text-primary: #f8fafc; /* Slate 50 text */
-    --text-secondary: #64748b; /* Slate 500 secondary */
-    --text-tertiary: #94a3b8; /* Slate 400 muted */
-    --text-muted: #cbd5e1; /* Slate 300 very light */
-
-    /* ===== Dark Mode Pretendard Adjustments ===== */
-    --pretendard-body-weight: var(--pretendard-dark-weight);
-    --pretendard-body-letter-spacing: var(--pretendard-dark-letter-spacing);
-
-    /* ===== Modern Tech Border Variations (Dark) ===== */
-    --border-light: #334155; /* Slate 700 border */
-    --border-medium: #475569; /* Slate 600 medium border */
-    --border-strong: #64748b; /* Slate 500 strong border */
-    --border-focus: #60a5fa; /* Blue 400 for focus */
-
-    /* ===== Modern Tech Interactive States (Dark) ===== */
-    --hover-bg: #334155; /* Slate 700 hover */
-    --active-bg: #475569; /* Slate 600 active */
-    --disabled-bg: #1e293b; /* Slate 800 disabled */
-    --follow-button: #60a5fa; /* Blue 400 button */
-    --follow-button-text: #0f172a; /* Slate 900 button text */
-
-    /* ===== Modern Tech Code Highlighting (Dark) ===== */
-    --code-bg: #1e293b; /* Slate 800 background */
-    --code-border: #334155; /* Slate 700 border */
-    --code-text: #e2e8f0; /* Slate 200 text */
-    --code-comment: #64748b; /* Slate 500 comments */
-    --code-keyword: #f8fafc; /* Slate 50 keywords bold */
-    --code-string: #34d399; /* Emerald 400 strings */
-    --code-number: #f87171; /* Red 400 numbers */
-    --code-function: #60a5fa; /* Blue 400 functions */
-
-    /* ===== Legacy Dark Mode Variables (Modern Tech Style) ===== */
-    --color-primary: #60a5fa; /* Blue 400 for dark mode */
-    --color-primary-light: #93c5fd; /* Blue 300 */
-    --color-primary-dark: #3b82f6; /* Blue 500 */
-    --color-accent: #22d3ee; /* Cyan 400 accent */
-    --color-accent-light: #67e8f9; /* Cyan 300 */
-
-    /* Neutral Colors (Dark Modern Tech Style) */
-    --color-text-primary: #f8fafc; /* Slate 50 text */
-    --color-text-secondary: #64748b; /* Slate 500 secondary */
-    --color-text-tertiary: #94a3b8; /* Slate 400 muted */
-    --color-text-muted: #cbd5e1; /* Slate 300 very light */
-
-    /* Background Colors (Dark Modern Tech Style) */
-    --color-bg-primary: #0f172a; /* Slate 900 background */
-    --color-bg-secondary: #1e293b; /* Slate 800 surface */
-    --color-bg-tertiary: #334155; /* Slate 700 hover */
-    --color-bg-elevated: #1e293b; /* Slate 800 card backgrounds */
-
-    /* Border Colors (Dark Modern Tech Style) */
-    --color-border-light: #334155; /* Slate 700 border */
-    --color-border-medium: #475569; /* Slate 600 medium border */
-    --color-border-dark: #64748b; /* Slate 500 strong border */
-
-    /* Status Colors (Dark Modern Tech Style) */
-    --color-success: #34d399; /* Emerald 400 */
-    --color-warning: #fbbf24; /* Amber 400 */
-    --color-error: #f87171; /* Red 400 */
-    --color-info: #22d3ee; /* Cyan 400 */
-
-    /* Interactive States (Dark Modern Tech Style) */
-    --color-hover-bg: #334155; /* Slate 700 hover */
-    --color-active-bg: #475569; /* Slate 600 active */
-
-    /* Legacy Colors (for backward compatibility) */
-    --font-color-0: var(--color-text-primary);
-  }
-
-  /* Light Mode - Class-based (explicit) */
-  :root.light {
-    /* Light mode uses the Modern Tech variables already defined above */
-    --color-primary: #3b82f6; /* Blue 500 */
-    --color-accent: #06b6d4; /* Cyan 500 accent */
-
-    /* Neutral Colors (Modern Tech Style) */
-    --color-text-primary: #0f172a; /* Slate 900 text */
-    --color-text-secondary: #64748b; /* Slate 500 secondary */
-    --color-text-tertiary: #94a3b8; /* Slate 400 muted */
-    --color-text-muted: #cbd5e1; /* Slate 300 very light */
-
-    /* Background Colors (Modern Tech Style) */
-    --color-bg-primary: #ffffff; /* Pure white */
-    --color-bg-secondary: #f8fafc; /* Slate 50 surface */
-    --color-bg-tertiary: #f1f5f9; /* Slate 100 hover */
-    --color-bg-elevated: #f8fafc; /* Slate 50 card backgrounds */
-
-    /* Border Colors (Modern Tech Style) */
-    --color-border-light: #e2e8f0; /* Slate 200 light border */
-    --color-border-medium: #cbd5e1; /* Slate 300 medium border */
-    --color-border-dark: #64748b; /* Slate 500 dark border */
-
-    /* Interactive States (Modern Tech Style) */
-    --color-hover-bg: #f1f5f9; /* Slate 100 hover */
-    --color-active-bg: #e2e8f0; /* Slate 200 active */
-
-    /* Status Colors (Modern Tech Style) */
-    --color-success: #059669; /* Emerald 600 - Improved contrast (4.82:1) */
-    --color-warning: #d97706; /* Amber 600 - Improved contrast (5.93:1) */
-    --color-error: #dc2626; /* Red 600 - Improved contrast (5.25:1) */
-    --color-info: #0891b2; /* Cyan 600 - Improved contrast */
-
-    /* Legacy Colors (for backward compatibility) */
-    --font-color-0: var(--color-text-primary);
-  }
-
-  /* System Preference Fallback (when no class is set) */
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light):not(.dark) {
-      /* Modern Tech Dark Theme Colors for System Preference */
-      --color-primary: #60a5fa; /* Blue 400 for dark mode */
-      --color-accent: #22d3ee; /* Cyan 400 accent */
-
-      /* Neutral Colors (Dark Modern Tech Style) */
-      --color-text-primary: #f8fafc; /* Slate 50 text */
-      --color-text-secondary: #64748b; /* Slate 500 secondary */
-      --color-text-tertiary: #94a3b8; /* Slate 400 muted */
-      --color-text-muted: #cbd5e1; /* Slate 300 very light */
-
-      /* Background Colors (Dark Modern Tech Style) */
-      --color-bg-primary: #0f172a; /* Slate 900 background */
-      --color-bg-secondary: #1e293b; /* Slate 800 surface */
-      --color-bg-tertiary: #334155; /* Slate 700 hover */
-      --color-bg-elevated: #1e293b; /* Slate 800 card backgrounds */
-
-      /* Border Colors (Dark Modern Tech Style) */
-      --color-border-light: #334155; /* Slate 700 border */
-      --color-border-medium: #475569; /* Slate 600 medium border */
-      --color-border-dark: #64748b; /* Slate 500 strong border */
-
-      /* Interactive States (Dark Modern Tech Style) */
-      --color-hover-bg: #334155; /* Slate 700 hover */
-      --color-active-bg: #475569; /* Slate 600 active */
-
-      /* Status Colors (Dark Modern Tech Style) */
-      --color-success: #34d399; /* Emerald 400 */
-      --color-warning: #fbbf24; /* Amber 400 */
-      --color-error: #f87171; /* Red 400 */
-      --color-info: #22d3ee; /* Cyan 400 */
-
-      /* Legacy Colors (for backward compatibility) */
-      --font-color-0: var(--color-text-primary);
-    }
-  }
-
-  /* Mobile Friendliness: Overflow Control
-   *
-   * Use `overflow-x: clip` on <body> only. `clip` clips the overflow
-   * without creating a new scroll container, so iOS Safari can keep
-   * driving scroll on <html> and momentum-scrolling stays smooth.
-   *
-   * The previous `overflow-x: hidden` on <html> + `max-width: 100vw`
-   * combo broke iOS momentum scroll and re-laid-out on every address-
-   * bar show/hide. */
   body {
-    overflow-x: clip;
+    background: var(--cloth);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: var(--r);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
-  /* Mobile Friendliness: Responsive Container Widths */
-  .container {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  @media (min-width: 640px) {
-    .container {
-      max-width: 640px;
+  @media (max-width: 820px) {
+    body {
+      font-size: 16px;
     }
   }
 
-  @media (min-width: 768px) {
-    .container {
-      max-width: 768px;
-    }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
   }
 
-  @media (min-width: 1024px) {
-    .container {
-      max-width: 1024px;
-    }
+  ::selection {
+    background: var(--mark);
+    color: var(--mark-ink);
   }
 
-  @media (min-width: 1280px) {
-    .container {
-      max-width: 1280px;
-    }
-  }
-
-  @media (min-width: 1536px) {
-    .container {
-      max-width: 1536px;
-    }
-  }
-
-  /* Mobile Friendliness: Responsive Typography */
-  @media (max-width: 640px) {
-    :root {
-      --pretendard-body-size: 15px;
-      --pretendard-h1-size: 1.9em;
-      --pretendard-h2-size: 1.6em;
-      --pretendard-h3-size: 1.3em;
-    }
-  }
-} /* End @layer base */
-
-/* ===== Selection Styling ===== */
-::selection {
-  background-color: var(--primary);
-  color: white;
-}
-
-::-moz-selection {
-  background-color: var(--primary);
-  color: white;
-}
-
-/* ===== Reduced Motion Preference ===== */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* ===== Pretendard Dark Mode Typography Adjustments ===== */
-.dark body {
-  background-color: var(--background);
-  font-weight: var(--pretendard-dark-weight);
-  letter-spacing: var(--pretendard-dark-letter-spacing);
-}
-
-.dark h1,
-.dark h2,
-.dark h3,
-.dark h4,
-.dark h5,
-.dark h6 {
-  font-weight: calc(var(--pretendard-h1-weight) - 50);
-  letter-spacing: var(--pretendard-dark-letter-spacing);
-}
-
-.dark .blog-post-title {
-  font-weight: calc(var(--pretendard-h1-weight) - 50);
-  letter-spacing: var(--pretendard-dark-letter-spacing);
-}
-
-.dark .blog-post-content {
-  font-weight: var(--pretendard-dark-weight);
-  letter-spacing: var(--pretendard-dark-letter-spacing);
-}
-
-.dark .blog-post-content h1 {
-  font-weight: calc(var(--pretendard-h1-weight) - 50);
-}
-
-.dark .blog-post-content h2 {
-  font-weight: calc(var(--pretendard-h2-weight) - 50);
-}
-
-.dark .blog-post-content h3 {
-  font-weight: calc(var(--pretendard-h3-weight) - 50);
-}
-
-.dark .blog-post-content h4 {
-  font-weight: calc(var(--pretendard-h4-weight) - 50);
-}
-
-/* ===== Medium Style Dark Mode Adjustments ===== */
-.dark .blog-post-title {
-  font-weight: calc(var(--medium-title-weight) - 100);
-  color: var(--text-primary);
-}
-
-.dark .blog-post-content p {
-  font-weight: 400;
-  color: var(--text-primary);
-}
-
-.dark .blog-post-content blockquote {
-  color: var(--text-secondary);
-  border-left-color: var(--border-medium);
-}
-
-/* ===== Enhanced Mobile Typography System ===== */
-/* ========================================
-   Mobile readability optimization with:
-   - Progressive scaling for different mobile sizes
-   - Enhanced line heights for better readability
-   - Responsive spacing adjustments
-   - Korean text optimization
-   ======================================== */
-
-/* Large Mobile Devices (768px - 640px) - Tablets in portrait */
-@media screen and (max-width: 768px) {
-  :root {
-    /* Enhanced mobile typography variables */
-    --mobile-body-size: 16px; /* Slightly larger for better readability */
-    --mobile-body-line-height: 1.7; /* Improved line height for mobile */
-    --mobile-paragraph-spacing: 20px; /* Better paragraph separation */
-  }
-
-  body {
-    font-size: var(--mobile-body-size);
-    line-height: var(--mobile-body-line-height);
-    /* Improved letter spacing for Korean characters on mobile */
-    letter-spacing: 0.01em;
-  }
-
-  /* Heading adjustments for large mobile */
-  h1 {
-    font-size: calc(var(--pretendard-h1-size) * 0.85);
-    line-height: 1.25; /* Tighter line height for headings */
-    margin-bottom: 16px;
-  }
-
-  h2 {
-    font-size: calc(var(--pretendard-h2-size) * 0.9);
-    line-height: 1.3;
-    margin-bottom: 14px;
-  }
-
-  h3 {
-    font-size: calc(var(--pretendard-h3-size) * 0.95);
-    line-height: 1.35;
-    margin-bottom: 12px;
-  }
-
-  h4 {
-    font-size: calc(var(--pretendard-h4-size) * 0.95);
-    line-height: 1.4;
-    margin-bottom: 10px;
-  }
-
-  /* Improved paragraph spacing */
-  p {
-    margin-bottom: var(--mobile-paragraph-spacing);
-    line-height: var(--mobile-body-line-height);
-  }
-}
-
-/* Standard Mobile Devices (640px - 480px) - Most smartphones */
-@media screen and (max-width: 640px) {
-  :root {
-    --mobile-body-size: 16px; /* Meets WCAG minimum 16px for better accessibility */
-    --mobile-body-line-height: 1.75; /* Enhanced readability */
-    --mobile-paragraph-spacing: 18px;
-  }
-
-  body {
-    font-size: var(--mobile-body-size);
-    line-height: var(--mobile-body-line-height);
-    letter-spacing: 0.015em; /* Slightly increased for readability */
-  }
-
-  /* More aggressive heading scaling for standard mobile */
-  h1 {
-    font-size: calc(var(--pretendard-h1-size) * 0.8);
-    line-height: 1.2;
-    margin-bottom: 14px;
-  }
-
-  h2 {
-    font-size: calc(var(--pretendard-h2-size) * 0.85);
-    line-height: 1.25;
-    margin-bottom: 12px;
-  }
-
-  h3 {
-    font-size: calc(var(--pretendard-h3-size) * 0.9);
-    line-height: 1.3;
-    margin-bottom: 10px;
-  }
-
-  h4 {
-    font-size: calc(var(--pretendard-h4-size) * 0.9);
-    line-height: 1.35;
-    margin-bottom: 8px;
-  }
-}
-
-/* Small Mobile Devices (480px and below) - Compact smartphones */
-@media screen and (max-width: 480px) {
-  :root {
-    --mobile-body-size: 16px; /* Meets WCAG minimum 16px for better accessibility */
-    --mobile-body-line-height: 1.8; /* Maximum readability */
-    --mobile-paragraph-spacing: 16px;
-  }
-
-  body {
-    font-size: var(--mobile-body-size);
-    line-height: var(--mobile-body-line-height);
-    letter-spacing: 0.02em; /* Improved Korean character spacing */
-  }
-
-  /* Compact heading sizes while maintaining hierarchy */
-  h1 {
-    font-size: calc(var(--pretendard-h1-size) * 0.75);
-    line-height: 1.15;
-    margin-bottom: 12px;
-  }
-
-  h2 {
-    font-size: calc(var(--pretendard-h2-size) * 0.8);
-    line-height: 1.2;
-    margin-bottom: 10px;
-  }
-
-  h3 {
-    font-size: calc(var(--pretendard-h3-size) * 0.85);
-    line-height: 1.25;
-    margin-bottom: 8px;
-  }
-
-  h4 {
-    font-size: calc(var(--pretendard-h4-size) * 0.85);
-    line-height: 1.3;
-    margin-bottom: 6px;
-  }
-
-  /* Compact paragraph spacing */
-  p {
-    margin-bottom: var(--mobile-paragraph-spacing);
-  }
-}
-
-/* Legacy support - maintains backward compatibility */
-@media screen and (max-width: 768px) {
-  body {
-    /* Override with new mobile typography variables */
-    font-size: var(--mobile-body-size, var(--pretendard-mobile-size));
-    line-height: var(
-      --mobile-body-line-height,
-      var(--pretendard-mobile-line-height)
-    );
-  }
-}
-
-/* Dark mode post-list styling now handled by Shadcn UI */
-
-/* Dark mode header styling */
-:root.dark #Header {
-  background-color: var(--background);
-  border-bottom: 1px solid var(--border);
-}
-
-@media screen and (min-width: 1120px) {
-  :root.dark #Header {
-    background-color: transparent;
-    border-bottom: none;
-  }
-}
-
-/* Typography.js base styles - Modern Tech Design System */
-html {
-  font-family: var(--font-sans);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-  -webkit-text-size-adjust: 100%;
-  -ms-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-korean);
-  font-weight: var(--font-weight-regular);
-  font-size: var(--pretendard-body-size);
-  line-height: var(--pretendard-body-line-height);
-  letter-spacing: var(--pretendard-body-letter-spacing);
-  word-break: var(--pretendard-body-word-break);
-  word-wrap: break-word;
-  font-kerning: normal;
-  color: var(--color-text-primary);
-  background-color: var(--background);
-  overscroll-behavior-y: none;
-  transition: background-color var(--transition-normal);
-}
-
-/* Headings use Pretendard Typography Hierarchy with Korean optimization */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-korean);
-  margin-left: 0;
-  margin-right: 0;
-  margin-top: 0;
-  padding-bottom: 0;
-  padding-left: 0;
-  padding-right: 0;
-  padding-top: 0;
-  color: inherit;
-  text-rendering: optimizeLegibility;
-  word-break: var(--pretendard-body-word-break);
-}
-
-h1 {
-  font-size: var(--pretendard-h1-size);
-  font-weight: var(--pretendard-h1-weight);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-h2 {
-  font-size: var(--pretendard-h2-size);
-  font-weight: var(--pretendard-h2-weight);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-}
-
-h3 {
-  font-size: var(--pretendard-h3-size);
-  font-weight: var(--pretendard-h3-weight);
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-}
-
-h4 {
-  font-size: var(--pretendard-h4-size);
-  font-weight: var(--pretendard-h4-weight);
-  line-height: 1.5;
-  letter-spacing: -0.005em;
-}
-
-/* Links */
-a {
-  color: var(--font-color-0);
-  text-decoration: none;
-}
-
-a:active {
-  color: var(--font-color-0);
-}
-
-/* Layout Structure - Medium Design System with Proper Header Spacing */
-#content {
-  display: flex;
-  flex-direction: column;
-  padding-top: calc(
-    var(--header-height) + 32px
-  ); /* Increased padding to prevent header overlap - now 56px + 32px = 88px */
-  min-height: 100vh;
-}
-
-/* Blog Post 컨테이너 추가 여백 */
-.blog-post-container {
-  margin-top: 24px;
-  margin-bottom: 2rem;
-  position: relative;
-}
-
-/* Consistent header height means consistent padding-top */
-/* No responsive changes needed - 56px height on all devices */
-
-#content main {
-  flex-grow: 1;
-}
-
-#content footer {
-  padding-top: 1rem;
-  padding-bottom: 0.25rem;
-  text-align: center;
-  font-size: 0.9rem;
-  opacity: 0.8;
-}
-
-/* ScrollToTop component now uses Shadcn UI Button - legacy CSS removed */
-
-/* Header Styles - Medium Design System */
-#Header {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  position: fixed;
-  top: 0;
-  z-index: 1001; /* Highest z-index - appears above all other elements */
-  width: 100%;
-  align-items: center;
-  gap: var(--space-md);
-  padding: 0 var(--space-lg);
-  height: var(--header-height);
-  max-height: var(--header-height);
-  transition: top 0.3s;
-  transition-delay: 0.2s;
-  background-color: var(--background);
-  border-bottom: 1px solid var(--border-light);
-  user-select: none;
-  backdrop-filter: blur(
-    8px
-  ); /* Add backdrop blur for better visual separation */
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); /* Add subtle shadow for better layer separation */
-}
-
-/* Consistent header height across all screen sizes */
-@media screen and (max-width: 1024px) {
-  #Header {
-    padding: 0 var(--space-md);
-  }
-}
-
-@media screen and (max-width: 768px) {
-  #Header {
-    padding: 0 var(--space-md);
-    /* Height remains 56px on all devices */
-  }
-}
-
-#Header.mobile {
-  top: 0 !important;
-}
-
-#Header.show {
-  top: 0;
-}
-
-#Header.hide {
-  top: calc(-1 * var(--header-height));
-}
-
-.header-title {
-  display: flex;
-  align-items: flex-end;
-  grid-column: 1;
-}
-
-@media screen and (max-width: 559px) {
-  .header-title {
-    align-items: center;
-  }
-}
-
-.header-profile-image-wrap {
-  display: flex;
-  align-items: center;
-  border: 1px solid #aaa;
-  padding: 2px;
-  border-radius: 100%;
-  margin-right: 0.25rem;
-}
-
-@media screen and (max-width: 559px) {
-  .header-profile-image-wrap {
-    padding: 1px;
-  }
-}
-
-.header-profile-image-wrap img {
-  border-radius: 100%;
-  margin: 0;
-  opacity: 0.8;
-  transition: all 0.5s;
-  transition-timing-function: ease-in-out;
-}
-
-@media screen and (max-width: 1119px) {
-  .header-profile-image-wrap img {
-    width: 48px !important;
-    height: 48px !important;
-  }
-}
-
-@media screen and (max-width: 559px) {
-  .header-profile-image-wrap img {
-    width: 48px !important;
-    height: 48px !important;
-  }
-}
-
-.header-profile-image-wrap img:hover {
-  opacity: 1;
-}
-
-.header-title-text {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: normal;
-  font-family: var(--font-korean);
-  opacity: 0.9;
-  transition: 0.3s;
-}
-
-.header-title-text:hover {
-  opacity: 1;
-}
-
-@media screen and (max-width: 559px) {
-  .header-title-text {
-    font-size: 1.1rem;
-  }
-}
-
-/* Navigation Styles - matching original header.scss exactly */
-#nav {
-  display: flex;
-  align-items: center;
-  grid-column: 2;
-  justify-self: center;
-  transform: translateX(-1rem);
-}
-
-#nav ul {
-  display: flex;
-  margin: 0;
-}
-
-#nav li {
-  list-style: none;
-  margin: 0;
-  margin-left: 1rem;
-}
-
-#nav li svg {
-  margin: 0;
-  font-size: 1.2rem;
-  color: #666;
-  transition: 0.3s;
-  opacity: 0.5;
-}
-
-#nav li svg:hover {
-  opacity: 0.8;
-}
-
-@media screen and (max-width: 839px) {
-  #Header {
-    grid-template-columns: 1fr auto;
-  }
-
-  #nav {
-    grid-column: 2;
-    justify-self: end;
-    margin-right: 1rem;
-    transform: none;
-  }
-}
-
-@media screen and (max-width: 559px) {
-  /* 제목과 버튼 네 개가 휴대폰 폭에 들어가도록 빈칸을 없앤다 */
-  #Header {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #Header > div {
-    width: 100%;
-  }
-
-  #nav {
-    margin-right: 0;
-  }
-
-  #nav li {
-    margin-left: 0;
-  }
-
-  #nav li svg {
-    font-size: 1rem;
-  }
-}
-
-#nav li span {
-  font-family: var(--font-korean);
-}
-
-#nav li .search-wrap,
-#nav li .tag-wrap,
-#nav li .theme-wrap {
-  display: flex;
-  align-items: center;
-  height: 1.5rem;
-}
-
-#nav li .search-wrap svg,
-#nav li .tag-wrap svg {
-  margin-top: 3px;
-}
-
-#nav li .theme-wrap {
-  height: auto;
-  margin-top: -2px;
-}
-
-/* Ensure navigation buttons are always visible */
-#nav li .search-wrap,
-#nav li .tag-wrap,
-#nav li .theme-wrap {
-  display: flex !important;
-  align-items: center !important;
-}
-
-#nav li .search-wrap,
-#nav li .tag-wrap {
-  height: 1.5rem !important;
-}
-
-#nav li .search-wrap svg,
-#nav li .tag-wrap svg {
-  color: #666 !important;
-  opacity: 0.5 !important;
-  font-size: 1.2rem !important;
-  transition: 0.3s !important;
-}
-
-#nav li .search-wrap svg:hover,
-#nav li .tag-wrap svg:hover {
-  opacity: 0.8 !important;
-}
-
-#nav li .tag-wrap {
-  position: relative;
-}
-
-#nav li .tag-wrap span {
-  position: absolute;
-  left: -2.7rem;
-  color: #ababab;
-  border-radius: 10px;
-  padding-right: 2rem;
-  padding-left: 0.5rem;
-  opacity: 0 !important;
-  visibility: hidden;
-  transition:
-    opacity 0.5s,
-    visibility 0.5s;
-  user-select: none;
-  pointer-events: none;
-  font-family: var(--font-korean);
-}
-
-/* Bio component now uses Shadcn UI Card and Badge components - legacy CSS removed */
-
-/* PostList Styles - matching original postList.scss */
-/* PostList component now uses Shadcn UI Card and Badge components - legacy CSS removed */
-
-/* Index Page Layout - Medium Design System 3-Column Layout */
-.index-wrap {
-  display: grid;
-  max-width: var(--container-max-width);
-  margin: 0 auto;
-  padding: 0 var(--space-lg);
-  grid-template-columns: 1fr; /* Mobile: single column */
-  gap: var(--grid-gap);
-  min-height: 100vh;
-}
-
-/* Tablet Layout: 2 columns (sidebar + main) */
-@media screen and (min-width: 1024px) {
-  .index-wrap {
-    grid-template-columns: var(--sidebar-width) 1fr;
-  }
-}
-
-/* Desktop Layout: 3 columns (sidebar + main + aside) */
-@media screen and (min-width: 1200px) {
-  .index-wrap {
-    grid-template-columns: var(--sidebar-width) var(--main-width) var(
-        --aside-width
-      );
-  }
-}
-
-/* Legacy bio positioning - deprecated in favor of grid */
-.index-wrap .bio {
-  /* Legacy styles removed - now handled by grid layout */
-}
-
-/* Legacy post list wrapper - simplified for grid layout */
-.index-post-list-wrap {
-  width: 100%;
-  /* Simplified - grid now handles positioning */
-}
-
-.index-post-list-wrap > div {
-  width: 100%;
-  /* Grid handles max-width constraints */
-}
-
-/* Blog Post Template Styles - Medium Layout with TOC Space */
-.blog-post-container {
-  margin-bottom: 2rem;
-  position: relative;
-}
-
-.blog-post-container > div,
-.blog-post-container .ad {
-  max-width: var(--medium-content-width);
-  margin: 0 auto;
-  padding: 0 var(--medium-content-padding);
-}
-
-.blog-post {
-  padding: var(--medium-content-padding);
-  max-width: var(--medium-content-width);
-  margin: 0 auto;
-}
-
-/* TOC가 있을 때 적절한 간격 유지 (1280px 이상에서만) */
-@media screen and (min-width: 1280px) {
-  .blog-post-container {
-    /* TOC 공간을 위한 여백 처리 - 컨테이너 너비는 유지하고 TOC가 오버레이 */
-    margin-right: auto;
-    margin-left: auto;
-  }
-}
-
-.blog-post-title {
-  font-size: var(--medium-title-size);
-  font-weight: var(--medium-title-weight);
-  margin: 48px 0 var(--medium-vertical-rhythm) 0;
-  font-family: var(--font-display);
-  line-height: var(--medium-title-line-height);
-  letter-spacing: -0.015em;
-  word-break: var(--pretendard-body-word-break);
-  color: var(--text-primary);
-}
-
-/* Post meta info now uses Shadcn UI Badge components - legacy CSS cleaned up */
-
-.series-list {
-  margin: 0;
-  margin-top: 2rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-family: var(--font-korean);
-  font-size: 0.9rem;
-}
-
-.series-item {
-  list-style: none;
-  margin: 0;
-  opacity: 0.4;
-  transition: all 0.2s;
-}
-
-.series-item:hover {
-  opacity: 0.9;
-}
-
-.series-item a {
-  text-decoration: none;
-}
-
-.series-item.current-series {
-  opacity: 0.7;
-}
-
-/* Inside TOC wrapper - minimal styling for modernized component */
-.inside-toc-wrap {
-  margin-top: 1rem;
-}
-
-.blog-post-content {
-  margin-top: var(--medium-vertical-rhythm);
-  font-family: var(--font-serif);
-  font-size: var(--medium-body-size);
-  line-height: var(--medium-body-line-height);
-  letter-spacing: var(--medium-body-letter-spacing);
-  word-break: var(--pretendard-body-word-break);
-  color: var(--text-primary);
-}
-
-.blog-post-content p {
-  margin-bottom: var(--medium-paragraph-spacing);
-  font-family: var(--font-serif);
-  font-size: var(--medium-body-size);
-  line-height: var(--medium-body-line-height);
-  letter-spacing: var(--medium-body-letter-spacing);
-}
-
-.blog-post-content h1,
-.blog-post-content h2,
-.blog-post-content h3,
-.blog-post-content h4,
-.blog-post-content h5,
-.blog-post-content h6 {
-  font-family: var(--font-display);
-  word-break: var(--pretendard-body-word-break);
-  color: var(--text-primary);
-  margin-bottom: 1rem;
-}
-
-.blog-post-content h1 {
-  font-size: var(--medium-h2-size);
-  font-weight: var(--medium-h2-weight);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  margin-top: calc(var(--medium-vertical-rhythm) * 2);
-  margin-bottom: var(--medium-vertical-rhythm);
-}
-
-.blog-post-content h2 {
-  font-size: var(--medium-h2-size);
-  font-weight: var(--medium-h2-weight);
-  line-height: 1.25;
-  letter-spacing: -0.008em;
-  margin-top: calc(var(--medium-vertical-rhythm) * 1.5);
-  margin-bottom: calc(var(--medium-vertical-rhythm) * 0.75);
-}
-
-.blog-post-content h3 {
-  font-size: var(--medium-h3-size);
-  font-weight: var(--medium-h3-weight);
-  line-height: 1.3;
-  letter-spacing: -0.005em;
-  margin-top: calc(var(--medium-vertical-rhythm) * 1.25);
-  margin-bottom: calc(var(--medium-vertical-rhythm) * 0.5);
-}
-
-.blog-post-content h4 {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.003em;
-  margin-top: var(--medium-vertical-rhythm);
-  margin-bottom: calc(var(--medium-vertical-rhythm) * 0.5);
-}
-
-.blog-post-content ul,
-.blog-post-content ol {
-  margin: var(--medium-paragraph-spacing) 0;
-  padding-left: 24px;
-}
-
-.blog-post-content li {
-  margin-bottom: 12px;
-  font-family: var(--font-serif);
-  font-size: var(--medium-body-size);
-  line-height: var(--medium-body-line-height);
-}
-
-.blog-post-content li ul,
-.blog-post-content li ol {
-  margin-top: 12px;
-  margin-bottom: 0;
-}
-
-.blog-post-content ul {
-  list-style: disc;
-}
-
-.blog-post-content ul ul {
-  list-style: circle;
-}
-
-.blog-post-content ol {
-  list-style: decimal;
-}
-
-/* 글 폭보다 넓은 표는 잘리지 않고 자기 안에서 옆으로 밀린다 */
-.blog-post-content table {
-  display: block;
-  width: max-content;
-  max-width: 100%;
-  overflow-x: auto;
-  margin: var(--medium-paragraph-spacing) 0;
-  font-size: 0.9em;
-  line-height: 1.6;
-}
-
-.blog-post-content th,
-.blog-post-content td {
-  padding: 10px 16px 10px 0;
-  border-bottom: 1px solid var(--border-medium);
-  vertical-align: top;
-}
-
-/* 마크다운에서 정렬을 정한 칸은 그대로 둔다 */
-.blog-post-content th:not([align]) {
-  text-align: left;
-}
-
-.blog-post-content th {
-  border-bottom-width: 2px;
-}
-
-.blog-post-content blockquote {
-  margin: calc(var(--medium-vertical-rhythm) * 1.5) 0;
-  padding: 0 32px;
-  border-left: 3px solid var(--border-medium);
-  font-style: italic;
-  font-size: calc(var(--medium-body-size) * 1.05);
-  color: var(--text-secondary);
-}
-
-.blog-post-content code {
-  font-family: var(--font-code);
-}
-
-/* ===== TOC Selected State (Enhanced Visual) ===== */
-.toc-content a.toc-active {
-  opacity: 1 !important;
-  font-weight: 700 !important;
-  color: var(--primary) !important;
-  background-color: hsl(var(--primary) / 0.15) !important;
-  border-left: 3px solid var(--primary) !important;
-  padding-left: 8px !important;
-  margin-left: -3px !important;
-  transform: translateX(4px) !important;
-  box-shadow: 0 2px 8px hsl(var(--primary) / 0.2) !important;
-}
-
-.toc-content a.toc-active:hover {
-  opacity: 1 !important;
-  background-color: hsl(var(--primary) / 0.2) !important;
-  transform: translateX(6px) !important;
-}
-
-/* TOC 일반 링크 스타일 향상 */
-.toc-content a {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  position: relative !important;
-}
-
-.toc-content a:not(.toc-active):hover {
-  transform: translateX(2px) !important;
-  background-color: hsl(var(--secondary) / 0.8) !important;
-}
-
-/* SocialShare component now uses Shadcn UI Card and Button components - legacy CSS removed */
-
-.ad {
-  margin-top: 2rem;
-  margin-bottom: 2rem;
-}
-
-.ad-dev,
-.comments-dev {
-  border: 1px dotted gray;
-  min-height: 15rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-  font-family: var(--font-korean);
-}
-
-.ad-dev > :nth-child(1),
-.comments-dev > :nth-child(1) {
-  opacity: 0.8;
-}
-
-.ad-dev > :nth-child(2),
-.comments-dev > :nth-child(2) {
-  font-size: 0.9rem;
-  opacity: 0.5;
-}
-
-.comments-dev {
-  min-height: 20rem;
-}
-
-.comments {
-  padding: 1rem;
-}
-
-/* TOC component styling - ensure proper positioning */
-.toc-container.fixed {
-  top: 104px !important; /* 56px header + 48px reading progress */
-}
-
-/* TOC component now uses Shadcn UI Card structure - legacy CSS removed */
-
-/* Syntax Highlighting - Prism.js Theme */
-/* Based on the original Gatsby blog's code highlighting */
-code[class*='language-'],
-pre[class*='language-'] {
-  color: #24292e;
-  background: none;
-  text-shadow: 0 1px rgba(0, 0, 0, 0.3);
-  font-family: var(--font-code);
-  font-size: 1em;
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.5;
-  -moz-tab-size: 4;
-  -o-tab-size: 4;
-  tab-size: 4;
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
-  hyphens: none;
-}
-
-pre[class*='language-'] {
-  padding: 1em;
-  margin: 0.5em 0;
-  overflow: auto;
-  border-radius: 0.3em;
-  background: #f6f8fa;
-  border: 1px solid #e1e4e8;
-}
-
-:not(pre) > code[class*='language-'],
-pre[class*='language-'] {
-  background: #f6f8fa;
-}
-
-/* Inline code */
-:not(pre) > code[class*='language-'] {
-  padding: 0.1em 0.3em;
-  border-radius: 0.3em;
-  white-space: normal;
-  color: #d73a49;
-  background: rgba(27, 31, 35, 0.05);
-}
-
-.token.comment,
-.token.prolog,
-.token.doctype,
-.token.cdata {
-  color: #6a737d;
-  font-style: italic;
-}
-
-.token.punctuation {
-  color: #586069;
-}
-
-.token.namespace {
-  opacity: 0.7;
-}
-
-.token.property,
-.token.tag,
-.token.constant,
-.token.symbol,
-.token.deleted {
-  color: #22863a;
-}
-
-.token.boolean,
-.token.number {
-  color: #005cc5;
-}
-
-.token.selector,
-.token.attr-name,
-.token.string,
-.token.char,
-.token.builtin,
-.token.inserted {
-  color: #032f62;
-}
-
-.token.operator,
-.token.entity,
-.token.url,
-.language-css .token.string,
-.style .token.string,
-.token.variable {
-  color: #d73a49;
-}
-
-.token.atrule,
-.token.attr-value,
-.token.function,
-.token.class-name {
-  color: #6f42c1;
-}
-
-.token.keyword {
-  color: #d73a49;
-}
-
-.token.regex,
-.token.important {
-  color: #e36209;
-}
-
-.token.important,
-.token.bold {
-  font-weight: bold;
-}
-
-.token.italic {
-  font-style: italic;
-}
-
-.token.entity {
-  cursor: help;
-}
-
-/* Code block styling for blog content */
-.blog-post-content pre {
-  background: #f6f8fa !important;
-  border: 1px solid #e1e4e8;
-  border-radius: 6px;
-  font-size: 0.9em;
-  margin: 1.5rem 0;
-  padding: 1rem;
-  overflow-x: auto;
-}
-
-.blog-post-content code:not([class*='language-']) {
-  background: rgba(27, 31, 35, 0.05);
-  border-radius: 3px;
-  font-family: var(--font-code);
-  font-size: 0.85em;
-  padding: 0.2em 0.4em;
-  color: #d73a49;
-}
-
-/* Tags Page Styles - matching original tags.scss */
-/* Tags page styles now handled by Shadcn UI components */
-
-/* TagsInteractive component now uses Shadcn UI Card and Badge components - legacy CSS removed */
-
-/* SearchInteractive component now uses Shadcn UI Input, Toggle, and Card components - legacy CSS removed */
-
-/* ========================================
-   Responsive Image Styles 
-   (Matching gatsby-remark-images behavior)
-   ======================================== */
-
-/* Blog post content images - responsive behavior */
-.blog-post-content img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-  margin: 1.5rem auto;
-
-  /* Matching Gatsby's maxWidth: 590px setting */
-  width: auto;
-  max-width: min(590px, 100%);
-
-  /* Smooth loading transition */
-  transition:
-    opacity 0.3s ease,
-    transform 0.2s ease;
-
-  /* Prevent layout shift during loading */
-  object-fit: contain;
-
-  /* Subtle hover effect for better UX */
-  cursor: zoom-in;
-}
-
-.blog-post-content img:hover {
-  transform: scale(1.02);
-  opacity: 0.95;
-}
-
-/* Responsive breakpoints for images */
-@media screen and (max-width: 720px) {
-  .blog-post-content img {
-    max-width: 100%;
-    margin: 1.5rem 1rem;
-  }
-}
-
-@media screen and (max-width: 559px) {
-  .blog-post-content img {
-    max-width: 100%;
-    margin: 1rem 0.5rem;
-  }
-}
-
-/* Image wrapper for better control (similar to gatsby-resp-image-wrapper) */
-.blog-post-content p img {
-  /* Images inside paragraphs get special treatment */
-  margin: 1.5rem auto;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-/* Ensure images don't break out of container */
-.blog-post-content {
-  overflow-x: hidden;
-}
-
-.blog-post-content p {
-  overflow-x: hidden;
-}
-
-/* Loading state and error handling for images */
-.blog-post-content img[src*='/images/'] {
-  /* Placeholder background for loading state */
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
-}
-
-.blog-post-content img:not([src]),
-.blog-post-content img[src=''] {
-  /* Show placeholder when image fails to load */
-  content: '🖼️ 이미지를 불러올 수 없습니다';
-  display: block;
-  text-align: center;
-  padding: 2rem;
-  background: #f8f9fa;
-  color: #6c757d;
-  border: 2px dashed #dee2e6;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  margin: 1.5rem auto;
-}
-
-/* Accessibility improvements */
-@media (prefers-reduced-motion: reduce) {
-  .blog-post-content img {
-    transition: none;
-  }
-
-  .blog-post-content img:hover {
-    transform: none;
-  }
-}
-
-/* High contrast mode support */
-@media (prefers-contrast: high) {
-  .blog-post-content p img {
-    border: 2px solid;
-    box-shadow: none;
-  }
-}
-
-/* Dark mode support (future-proofing) */
-@media (prefers-color-scheme: dark) {
-  .blog-post-content img[src*='/images/'] {
-    background: #2d3748;
-    border: 1px solid #4a5568;
-  }
-
-  .blog-post-content p img {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  }
-}
-
-/* ========================================
-   Enhanced Accessibility & Mobile Support
-   ======================================== */
-
-/* ========================================
-   Enhanced Keyboard Navigation & Focus Styles
-   ======================================== */
-
-/* Modern focus-visible implementation for better keyboard navigation */
-:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-  border-radius: 4px;
-  transition: outline 0.15s ease-in-out;
-}
-
-/* Remove default focus outline for mouse users */
-:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* Enhanced button focus states */
-button:focus-visible,
-.toc-button:focus-visible,
-[role='button']:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-  border-radius: 6px;
-  box-shadow: 0 0 0 4px hsl(var(--ring) / 0.2);
-  transition: all 0.15s ease-in-out;
-}
-
-/* Link focus states */
-a:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-  border-radius: 2px;
-  background-color: hsl(var(--ring) / 0.1);
-  transition: all 0.15s ease-in-out;
-}
-
-/* Form input focus states */
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 0;
-  border-color: hsl(var(--ring));
-  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.2);
-  transition: all 0.15s ease-in-out;
-}
-
-/* Interactive element focus states */
-[tabindex]:focus-visible,
-[role='tab']:focus-visible,
-[role='menuitem']:focus-visible,
-[role='option']:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-  border-radius: 4px;
-  background-color: hsl(var(--ring) / 0.1);
-}
-
-/* Card and article focus states for keyboard navigation */
-article:focus-visible,
-.card:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 4px;
-  border-radius: 8px;
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 2px hsl(var(--ring) / 0.1),
-    0 4px 12px hsl(var(--ring) / 0.15);
-  transition: all 0.2s ease-in-out;
-}
-
-/* Navigation link focus with visual hierarchy */
-nav a:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 4px;
-  background-color: hsl(var(--ring) / 0.1);
-  border-radius: 6px;
-  padding: 4px 8px;
-  margin: -4px -8px;
-}
-
-/* Theme toggle specific focus state */
-.theme-toggle:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 3px;
-  border-radius: 8px;
-  box-shadow: 0 0 0 5px hsl(var(--ring) / 0.2);
-}
-
-/* TOC navigation focus improvements */
-.toc-content a:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-  background-color: hsl(var(--ring) / 0.15);
-  border-radius: 4px;
-  padding: 2px 6px;
-  margin: -2px -6px;
-  font-weight: 600;
-}
-
-/* ========================================
-   Skip Navigation & Keyboard-only Elements
-   ======================================== */
-
-/* Enhanced skip to content link */
-.skip-to-content {
-  position: absolute;
-  top: -100px;
-  left: 16px;
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  padding: 12px 16px;
-  text-decoration: none;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 14px;
-  z-index: 10000;
-  opacity: 0;
-  transform: translateY(-20px);
-  transition: all 0.2s ease-in-out;
-  box-shadow: 0 4px 12px hsl(var(--primary) / 0.3);
-}
-
-.skip-to-content:focus {
-  top: 16px;
-  opacity: 1;
-  transform: translateY(0);
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-}
-
-/* Keyboard navigation helper text */
-.keyboard-help {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Show keyboard help on focus for screen reader users */
-.keyboard-help:focus {
-  position: static;
-  width: auto;
-  height: auto;
-  padding: 8px 12px;
-  margin: 0;
-  overflow: visible;
-  clip: auto;
-  white-space: normal;
-  background: hsl(var(--muted));
-  border: 1px solid hsl(var(--border));
-  border-radius: 4px;
-  font-size: 14px;
-}
-
-/* Enhanced focus trap for modals and dropdowns */
-.focus-trap:focus-within {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-
-/* Keyboard navigation indicators */
-body.keyboard-navigation *:focus {
-  outline: 2px solid hsl(var(--ring)) !important;
-  outline-offset: 2px !important;
-}
-
-/* High contrast mode improvements for keyboard navigation */
-@media (prefers-contrast: high) {
   :focus-visible {
-    outline-width: 3px;
-    outline-style: solid;
-    outline-color: currentColor;
-    background-color: Canvas;
-    color: CanvasText;
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
   }
 
-  button:focus-visible,
-  a:focus-visible {
-    background-color: Highlight;
-    color: HighlightText;
-    border: 2px solid currentColor;
-  }
-}
-
-/* Reduced motion preferences for focus animations */
-@media (prefers-reduced-motion: reduce) {
-  :focus-visible,
-  button:focus-visible,
-  a:focus-visible,
-  article:focus-visible,
-  .card:focus-visible {
-    transition: none;
-    transform: none;
-    animation: none;
+  #main-content:focus {
+    outline: none;
   }
 
-  .skip-to-content {
-    transition: none;
-    transform: none;
-  }
-
-  .skip-to-content:focus {
-    transform: none;
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-/* ========================================
-   Enhanced Touch Targets for Mobile UX Optimization
-   ======================================== */
-
-/* Universal touch target improvements for mobile devices */
-@media screen and (max-width: 768px) {
-  /* Ensure all interactive elements meet minimum 44x44px touch target */
-  button,
-  a,
-  [role='button'],
-  [tabindex]:not([tabindex='-1']),
-  input[type='button'],
-  input[type='submit'],
-  input[type='reset'] {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 8px 12px;
-    touch-action: manipulation; /* Eliminates click delay on mobile */
+@layer components {
+  /* 장부 한 권: 표지, 속지, 빨간 가죽 모서리 */
+  .book {
+    position: relative;
+    isolation: isolate;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: 30px 34px 60px;
   }
 
-  /* Exception for text-only links that should maintain their flow */
-  a:not([role='button']):not(.btn):not(.button) {
-    min-height: unset;
-    min-width: unset;
-    padding: 4px 0;
-    line-height: 1.6;
+  .sheet {
+    --focus: var(--red);
+    position: relative;
+    background: var(--paper);
+    box-shadow:
+      0 3px 0 var(--edge),
+      0 6px 0 var(--edge-deep),
+      0 9px 0 var(--edge),
+      0 12px 0 var(--edge-last);
   }
 
-  /* Mobile Container */
-  .max-w-container {
-    padding-left: var(--space-md);
-    padding-right: var(--space-md);
+  .sheet::before,
+  .sheet::after {
+    content: '';
+    position: absolute;
+    bottom: -26px;
+    z-index: -1;
+    width: 64px;
+    height: 64px;
+    background: var(--corner);
   }
 
-  /* Mobile Touch Targets */
-  .toc-button,
-  .social-share-item > div {
-    min-height: 44px;
-    min-width: 44px;
+  .sheet::before {
+    left: -22px;
+  }
+
+  .sheet::after {
+    right: -22px;
+  }
+
+  /* 속지 위로 올라온 색인표 */
+  .tabs {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin-left: 26px;
+  }
+
+  .tabs > * {
+    padding: 4px 18px 2px;
+    border-radius: 7px 7px 0 0;
+    background: var(--tab-green);
+    color: var(--ink);
+    font-weight: 800;
+    line-height: 30px;
+  }
+
+  .tabs > :first-child {
+    background: var(--paper);
+  }
+
+  .tabs > :nth-child(4n + 2) {
+    background: var(--tab-pink);
+  }
+
+  .tabs > :nth-child(4n + 3) {
+    background: var(--tab-yellow);
+  }
+
+  .tabs > :nth-child(4n + 4) {
+    background: var(--tab-blue);
+  }
+
+  .tabs > [aria-pressed='true'] {
+    background: var(--paper);
+    color: var(--pen);
+  }
+
+  .tabs > [aria-pressed='false']:first-child {
+    background: var(--tab-green);
+  }
+
+  .tabs > :is(a, button):hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  /* 목록 위에 적는 제목 */
+  .sheet-head {
+    padding: var(--r) 40px;
+    border-bottom: 4px double var(--rule);
+  }
+
+  .sheet-head h1,
+  .notice h1 {
+    font-family: var(--font-title);
+    font-size: clamp(29px, 3vw, 40px);
+    font-weight: 700;
+    line-height: calc(var(--r) * 1.5);
+    letter-spacing: -0.04em;
+  }
+
+  .sheet-head h2,
+  .notice h2 {
+    font-family: var(--font-title);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    padding: calc(var(--r) / 2) 33px var(--r);
+  }
+
+  .tag-list a {
+    display: inline-block;
+    min-width: 44px;
+    padding-inline: 7px;
+    font-weight: 700;
+    line-height: 48px;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  .tag-list a:hover {
+    text-decoration-line: underline;
+  }
+
+  .tag-list span {
+    color: var(--red);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .notice {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    min-height: calc(var(--r) * 12);
+  }
+
+  .notice > * {
+    padding: var(--r) 40px;
+  }
+
+  .notice h1 {
+    padding-inline: 22px;
+    border-right: 4px double var(--red-line);
+    color: var(--red);
+  }
+
+  .notice h2 {
+    line-height: calc(var(--r) * 1.5);
+  }
+
+  /* ⌘K 빠른 찾기의 목록 */
+  .palette-list {
+    max-height: min(60vh, 520px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .palette-list [cmdk-group-heading] {
+    padding: 0 16px;
+    background: var(--band);
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .palette-list [cmdk-item] {
+    display: flex;
+    min-height: 44px;
+    align-items: baseline;
+    gap: 14px;
+    padding: 7px 16px;
+    border-bottom: 1.5px solid var(--rule-soft);
+    line-height: 28px;
+    cursor: pointer;
+  }
+
+  .palette-list [cmdk-item][data-selected='true'] {
+    background: var(--mark);
+    color: var(--mark-ink);
+  }
+
+  .palette-list .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .palette-list [data-selected='true'] .count {
+    color: inherit;
+  }
+
+  /* 종이 위의 단추 */
+  .stamp {
+    display: inline-flex;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
-  }
-
-  /* Mobile Spacing */
-  .social-share-list {
-    gap: var(--space-md);
-  }
-
-  /* Enhanced Mobile Typography - Large Mobile (768px-640px) */
-  .blog-post-container > div,
-  .blog-post-container .ad {
-    padding: 0 16px;
-  }
-
-  .blog-post {
-    padding: 16px;
-  }
-
-  .blog-post-title {
-    font-size: calc(var(--medium-title-size) * 0.8);
-    line-height: 1.25; /* Improved for mobile readability */
-    letter-spacing: -0.012em;
-    margin-bottom: 24px;
-    word-break: keep-all; /* Better Korean text wrapping */
-  }
-
-  .blog-post-content {
-    font-size: 18px; /* Optimized base size for tablet/large mobile */
-    line-height: 1.7; /* Enhanced readability */
-    letter-spacing: 0.01em; /* Better Korean character spacing */
-  }
-
-  .blog-post-content p {
-    font-size: 18px;
-    line-height: 1.7; /* Improved line height for better reading */
-    margin-bottom: 24px;
-    letter-spacing: 0.01em; /* Better Korean text readability */
-    word-break: keep-all; /* Prevent awkward line breaks in Korean */
-  }
-
-  .blog-post-content h1 {
-    font-size: calc(var(--medium-h2-size) * 0.85);
-    line-height: 1.3; /* Better heading line height */
-    margin-top: 48px;
-    margin-bottom: 24px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h2 {
-    font-size: calc(var(--medium-h2-size) * 0.85);
-    line-height: 1.3; /* Consistent heading line height */
-    margin-top: 40px;
-    margin-bottom: 20px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h3 {
-    font-size: calc(var(--medium-h3-size) * 0.9);
-    line-height: 1.35; /* Balanced heading line height */
-    margin-top: 32px;
-    margin-bottom: 16px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h4 {
-    font-size: calc(var(--medium-h3-size) * 0.8);
-    line-height: 1.4;
-    margin-top: 24px;
-    margin-bottom: 12px;
-    word-break: keep-all;
-  }
-
-  /* Enhanced list and content spacing */
-  .blog-post-content ul,
-  .blog-post-content ol {
-    margin-bottom: 24px;
-    padding-left: 20px;
-    line-height: 1.7;
-  }
-
-  .blog-post-content li {
-    margin-bottom: 8px;
-    line-height: 1.7;
-    letter-spacing: 0.01em;
-  }
-
-  /* Better code block typography */
-  .blog-post-content pre {
-    font-size: 14px;
-    line-height: 1.5;
-    margin: 24px 0;
-    overflow-x: auto;
-  }
-
-  .blog-post-content code:not(pre code) {
-    font-size: 15px; /* Inline code slightly larger for readability */
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-
-  /* Mobile Grid - Single column layout */
-  .grid-cols-medium-3,
-  .grid-cols-medium-2 {
-    grid-template-columns: 1fr !important;
-  }
-
-  /* Mobile Header Adjustments */
-  #Header {
-    height: var(--header-height);
-    padding: 0 var(--space-md);
-  }
-}
-
-/* Standard Mobile Typography Enhancement (640px-480px) */
-@media screen and (max-width: 640px) {
-  .blog-post-content {
-    font-size: 17px; /* Progressive scaling between large and small mobile */
-    line-height: 1.7; /* Maintained readability */
-    letter-spacing: 0.012em; /* Progressive Korean text optimization */
-  }
-
-  .blog-post-content p {
-    font-size: 17px;
-    line-height: 1.7;
-    margin-bottom: 22px; /* Progressive spacing adjustment */
-    letter-spacing: 0.012em;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h1 {
-    font-size: calc(
-      var(--medium-h2-size) * 0.8
-    ); /* Progressive heading scaling */
-    line-height: 1.28;
-    margin-top: 44px;
-    margin-bottom: 22px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h2 {
-    font-size: calc(var(--medium-h2-size) * 0.8);
-    line-height: 1.28;
-    margin-top: 36px;
-    margin-bottom: 18px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h3 {
-    font-size: calc(var(--medium-h3-size) * 0.85);
-    line-height: 1.33;
-    margin-top: 28px;
-    margin-bottom: 14px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h4 {
-    font-size: calc(var(--medium-h3-size) * 0.75);
-    line-height: 1.4;
-    margin-top: 22px;
-    margin-bottom: 11px;
-    word-break: keep-all;
-  }
-
-  /* Progressive list adjustments */
-  .blog-post-content ul,
-  .blog-post-content ol {
-    margin-bottom: 22px;
-    padding-left: 19px;
-    line-height: 1.7;
-  }
-
-  .blog-post-content li {
-    margin-bottom: 7px;
-    line-height: 1.7;
-    letter-spacing: 0.012em;
-  }
-
-  /* Progressive code block adjustments */
-  .blog-post-content pre {
-    font-size: 13.5px;
-    line-height: 1.45;
-    margin: 22px 0;
-  }
-
-  .blog-post-content code:not(pre code) {
-    font-size: 14.5px;
-    padding: 1.5px 5px;
-  }
-}
-
-/* Tablet Responsive Design - Medium Style */
-@media screen and (min-width: 768px) and (max-width: 1024px) {
-  /* Tablet Container */
-  .max-w-container {
-    padding-left: var(--space-lg);
-    padding-right: var(--space-lg);
-  }
-
-  /* Tablet Grid - 2 columns (sidebar + main) */
-  .grid-cols-medium-3 {
-    grid-template-columns: var(--sidebar-width) 1fr !important;
-  }
-
-  /* Hide aside on tablet */
-  .desktop\\:block {
-    display: none !important;
-  }
-}
-
-/* Desktop Responsive Design - Medium Style */
-@media screen and (min-width: 1200px) {
-  /* Desktop Container */
-  .max-w-container {
-    max-width: var(--container-max-width);
-    padding-left: var(--space-lg);
-    padding-right: var(--space-lg);
-  }
-
-  /* Desktop Grid - Full 3 columns */
-  .grid-cols-medium-3 {
-    grid-template-columns: var(--sidebar-width) var(--main-width) var(
-        --aside-width
-      ) !important;
-  }
-
-  /* Show all columns on desktop */
-  .desktop\\:block {
-    display: block !important;
-  }
-}
-
-@media screen and (max-width: 559px) {
-  /* Small mobile adjustments */
-  .max-w-container {
-    padding-left: var(--space-sm);
-    padding-right: var(--space-sm);
-  }
-
-  .blog-post-container > div,
-  .blog-post-container .ad {
-    padding: 0 12px;
-  }
-
-  .blog-post {
-    padding: 12px;
-  }
-
-  .blog-post-title {
-    font-size: calc(var(--medium-title-size) * 0.7);
-    line-height: 1.3; /* Improved line height for compact screens */
-    letter-spacing: -0.01em;
-    margin-bottom: 20px;
-    word-break: keep-all; /* Better Korean text wrapping */
-  }
-
-  .blog-post-content {
-    font-size: 16px; /* Compact but still readable */
-    line-height: 1.75; /* Enhanced readability for small screens */
-    letter-spacing: 0.015em; /* Better Korean character spacing */
-  }
-
-  .blog-post-content p {
-    font-size: 16px;
-    line-height: 1.75; /* Maximum readability for compact screens */
-    margin-bottom: 20px;
-    letter-spacing: 0.015em; /* Enhanced Korean text readability */
-    word-break: keep-all; /* Prevent awkward line breaks in Korean */
-  }
-
-  .blog-post-content h1 {
-    font-size: calc(var(--medium-h2-size) * 0.75);
-    line-height: 1.25; /* Compact but readable heading */
-    margin-top: 40px;
-    margin-bottom: 20px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h2 {
-    font-size: calc(var(--medium-h2-size) * 0.75);
-    line-height: 1.3; /* Balanced heading line height */
-    margin-top: 32px;
-    margin-bottom: 16px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h3 {
-    font-size: calc(var(--medium-h3-size) * 0.8);
-    line-height: 1.35; /* Balanced heading line height */
-    margin-top: 24px;
-    margin-bottom: 12px;
-    word-break: keep-all;
-  }
-
-  .blog-post-content h4 {
-    font-size: calc(var(--medium-h3-size) * 0.7);
-    line-height: 1.4;
-    margin-top: 20px;
-    margin-bottom: 10px;
-    word-break: keep-all;
-  }
-
-  /* Enhanced list spacing for small screens */
-  .blog-post-content ul,
-  .blog-post-content ol {
-    margin-bottom: 20px;
-    padding-left: 18px;
-    line-height: 1.75;
-  }
-
-  .blog-post-content li {
-    margin-bottom: 6px;
-    line-height: 1.75;
-    letter-spacing: 0.015em;
-  }
-
-  /* Optimized code blocks for small screens */
-  .blog-post-content pre {
-    font-size: 13px; /* Smaller for compact screens */
-    line-height: 1.4;
-    margin: 20px 0;
-    overflow-x: auto;
-    border-radius: 6px;
-  }
-
-  .blog-post-content code:not(pre code) {
-    font-size: 14px; /* Compact inline code */
-    padding: 1px 4px;
+    gap: 8px;
+    padding: 4px 18px;
+    border: 2px solid var(--pen);
     border-radius: 3px;
+    color: var(--pen);
+    font-weight: 800;
+    line-height: 26px;
   }
 
-  /* Better mobile spacing */
-  .blog-post {
-    padding: var(--space-sm);
-  }
-}
-
-/* High contrast mode improvements */
-@media (prefers-contrast: high) {
-  .toc-button {
-    border: 2px solid currentColor;
+  .stamp:hover:not(:disabled),
+  .stamp[aria-pressed='true'] {
+    background: var(--pen);
+    color: var(--paper);
   }
 
-  .social-share-item circle {
-    stroke: currentColor;
-    stroke-width: 1;
-  }
-}
-
-/* Reduced motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  .toc a,
-  .social-share-item > div {
-    transition: none;
+  .stamp:disabled {
+    border-color: var(--rule);
+    color: var(--muted);
   }
 
-  .social-share-item > div:hover {
-    transform: none;
+  /* ── 장부 표: 날짜 | 내용 | 쓴 것 | 남은 것 ── */
+  .ledger {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
   }
 
-  window {
-    scroll-behavior: auto !important;
-  }
-}
-
-/* ========================================
-   Mobile Bottom Navigation Enhancement
-   ======================================== */
-
-/* iOS Safe Area Support */
-@supports (padding-bottom: env(safe-area-inset-bottom)) {
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
+  .ledger th,
+  .ledger td {
+    text-align: left;
+    vertical-align: top;
   }
 
-  .h-safe-bottom {
-    height: env(safe-area-inset-bottom);
-  }
-}
-
-/* Mobile Bottom Navigation Styles */
-@media screen and (max-width: 768px) {
-  /* Ensure content doesn't overlap with bottom navigation */
-  body {
-    padding-bottom: 80px; /* Space for bottom nav */
+  .ledger thead th {
+    padding: 3px 16px;
+    border-bottom: 2px solid var(--rule);
+    background: var(--band);
+    font-size: 15px;
+    font-weight: 800;
   }
 
-  /* Adjust for iOS safe area */
-  @supports (padding-bottom: env(safe-area-inset-bottom)) {
-    body {
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  .ledger tbody > tr > * {
+    padding: 0 16px;
+    border-bottom: 1.5px solid var(--rule);
+  }
+
+  @media (min-width: 821px) {
+    .ledger tr > :nth-child(1) {
+      width: 104px;
+      border-right: 4px double var(--red-line);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .ledger tr > :nth-child(3) {
+      width: 23%;
+      border-left: 1.5px solid var(--rule);
+    }
+
+    .ledger tr > :nth-child(4) {
+      width: 25%;
+      border-left: 1.5px solid var(--rule);
+    }
+
+    .ledger-wide-first tr > :nth-child(1) {
+      width: 138px;
     }
   }
 
-  /* Enhanced mobile bottom nav styling */
-  .mobile-bottom-nav {
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    background: rgba(255, 255, 255, 0.95);
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.1);
+  .ledger tbody > tr:hover > td {
+    background: var(--hover);
   }
 
-  .dark .mobile-bottom-nav {
-    background: rgba(0, 0, 0, 0.95);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.3);
+  .ledger .title {
+    font-weight: 500;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
   }
 
-  /* Active state enhancements */
-  .mobile-nav-active {
-    background: hsl(var(--primary) / 0.1) !important;
-    color: hsl(var(--primary)) !important;
-    border: 1px solid hsl(var(--primary) / 0.2) !important;
-    box-shadow: 0 2px 8px hsl(var(--primary) / 0.2) !important;
+  .ledger tr:hover .title,
+  .ledger .title:focus-visible {
+    text-decoration-line: underline;
   }
 
-  .mobile-nav-active .mobile-nav-icon {
-    color: hsl(var(--primary)) !important;
-    transform: scale(1.1);
+  .ledger .category {
+    margin-left: 8px;
+    color: var(--muted);
+    font-size: 15px;
+    white-space: nowrap;
   }
 
-  .mobile-nav-active .mobile-nav-label {
-    color: hsl(var(--primary)) !important;
-    font-weight: 600 !important;
-  }
-}
-
-/* Better print styles */
-@media print {
-  .back-navigation,
-  .social-share,
-  .toc.outside,
-  .ad {
-    display: none !important;
+  .ledger .spent,
+  .ledger .left {
+    color: var(--pen);
+    font-family: var(--font-hand);
+    font-size: 23px;
+    font-weight: 700;
+    text-wrap: pretty;
   }
 
-  .blog-post {
-    padding: 0;
+  .ledger .spent {
+    color: var(--red);
   }
 
-  .blog-post-content a::after {
-    content: ' (' attr(href) ')';
-    font-size: 0.8em;
-    color: #666;
-  }
-}
-
-/* Loading state improvements */
-.blog-post-content img:not([src]) {
-  background: #f8f9fa;
-  border: 2px dashed #dee2e6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 200px;
-}
-
-.blog-post-content img:not([src])::before {
-  content: '🖼️ 이미지를 불러오는 중...';
-  color: #6c757d;
-  font-size: 0.9rem;
-}
-
-/* Screen reader only content */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ========================================
-   Tag Page Styles
-   ======================================== */
-
-.tag-page {
-  padding: 2rem 1rem;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.tag-header {
-  margin-bottom: 3rem;
-  text-align: center;
-  border-bottom: 1px solid #e1e5e9;
-  padding-bottom: 2rem;
-}
-
-.tag-title {
-  font-family: var(--font-korean);
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin: 0 0 0.5rem 0;
-  color: var(--font-color-0);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.tag-symbol {
-  color: #0070f3;
-  font-size: 2rem;
-}
-
-.tag-description {
-  font-size: 1.1rem;
-  color: #6a737d;
-  margin: 0;
-  font-weight: 300;
-}
-
-/* Mobile adjustments */
-@media screen and (max-width: 720px) {
-  .tag-page {
-    padding: 1rem 0.5rem;
+  /* 칸 이름은 넓은 화면에서는 머리줄이, 휴대폰에서는 이 글자가 읽어 준다 */
+  .ledger .column-name {
+    display: none;
   }
 
-  .tag-header {
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
+  /* 맨 위의 최신 글 */
+  .ledger .lead > td {
+    padding-block: var(--r);
   }
 
-  .tag-title {
-    font-size: 2rem;
+  .ledger .lead .title {
+    display: block;
+    font-family: var(--font-title);
+    font-size: clamp(25px, 2.5vw, 33px);
+    font-weight: 700;
+    line-height: calc(var(--r) * 1.25);
+    letter-spacing: -0.035em;
   }
 
-  .tag-symbol {
-    font-size: 1.5rem;
+  .ledger .lead :is(.spent, .left) {
+    font-size: 31px;
   }
 
-  .tag-description {
-    font-size: 1rem;
-  }
-}
-
-.tag-not-found {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 60vh;
-  padding: 2rem 1rem;
-}
-
-.tag-not-found-content {
-  text-align: center;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.tag-not-found h1 {
-  font-family: var(--font-korean);
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin: 0 0 1rem 0;
-  color: var(--font-color-0);
-}
-
-.tag-not-found p {
-  font-size: 1.1rem;
-  line-height: 1.6;
-  color: #6a737d;
-  margin: 0 0 1rem 0;
-}
-
-.tag-not-found strong {
-  color: #0070f3;
-  font-weight: 600;
-}
-
-.tag-not-found-actions {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  margin-top: 2rem;
-  flex-wrap: wrap;
-}
-
-.btn-primary,
-.btn-secondary {
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  text-decoration: none;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  display: inline-block;
-}
-
-.btn-primary {
-  background: #0070f3;
-  color: white;
-}
-
-.btn-primary:hover {
-  background: #0056b3;
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background: #f8f9fa;
-  color: #495057;
-  border: 1px solid #dee2e6;
-}
-
-.btn-secondary:hover {
-  background: #e9ecef;
-  transform: translateY(-1px);
-}
-
-@media screen and (max-width: 720px) {
-  .tag-not-found h1 {
-    font-size: 2rem;
+  /* 한 해 마감 */
+  .ledger tbody > .total > td {
+    border-bottom: 4px double var(--red-line);
+    background: var(--band);
+    font-weight: 800;
   }
 
-  .tag-not-found p {
-    font-size: 1rem;
+  @media (max-width: 820px) {
+    .book {
+      padding: 18px 10px 44px;
+    }
+
+    .sheet::before {
+      left: -10px;
+    }
+
+    .sheet::after {
+      right: -10px;
+    }
+
+    .tabs {
+      margin-left: 10px;
+    }
+
+    .tabs > * {
+      min-height: 44px;
+      padding: 8px 12px 6px;
+    }
+
+    .sheet-head,
+    .notice > * {
+      padding-inline: 18px;
+    }
+
+    .tag-list {
+      padding-inline: 11px;
+    }
+
+    .notice {
+      display: block;
+      min-height: 0;
+    }
+
+    .notice h1 {
+      padding-block: 8px;
+      border-right: 0;
+      border-bottom: 4px double var(--red-line);
+    }
+
+    .ledger,
+    .ledger tbody {
+      display: block;
+    }
+
+    .ledger thead {
+      display: none;
+    }
+
+    .ledger tbody > tr {
+      position: relative;
+      display: grid;
+      grid-template-columns: 62px 1fr 1fr;
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .ledger-wide-first tbody > tr {
+      grid-template-columns: 80px 1fr 1fr;
+    }
+
+    .ledger tbody > tr > td {
+      width: auto;
+      padding: 0 9px;
+      border: 0;
+    }
+
+    .ledger tbody > tr > td:nth-child(1) {
+      grid-row: 1 / 3;
+      padding: 8px 7px;
+      border-right: 4px double var(--red-line);
+      font-size: 15px;
+      line-height: 27px;
+      white-space: normal;
+    }
+
+    .ledger tbody > tr > td:nth-child(2) {
+      grid-column: 2 / 4;
+      padding-block: 8px;
+      line-height: 28px;
+    }
+
+    .ledger :is(.spent, .left) {
+      padding-bottom: 8px;
+      font-size: 20px;
+      line-height: 27px;
+    }
+
+    .ledger :is(.spent, .left):empty {
+      display: none;
+    }
+
+    /* 손가락으로는 줄 어디를 눌러도 글이 열린다 */
+    .ledger .title::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .ledger .category {
+      display: none;
+    }
+
+    .ledger .column-name {
+      display: block;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .ledger .lead > td:nth-child(n) {
+      padding-top: 12px;
+      padding-bottom: 10px;
+    }
+
+    .ledger .lead .title {
+      font-size: 25px;
+      line-height: 35px;
+    }
+
+    .ledger .lead > td:nth-child(n + 3) {
+      padding-top: 0;
+      font-size: 23px;
+    }
+
+    .ledger .total > td:nth-child(n + 3) {
+      display: none;
+    }
   }
 
-  .tag-not-found-actions {
-    flex-direction: column;
-    align-items: center;
+  /* ── 글 한 쪽: 왼쪽 칸 | 겹줄 | 본문 ── */
+  .post {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
   }
-}
 
-/* BackNavigation component now uses Shadcn UI components - legacy CSS removed */
+  /* 본문의 첫 줄과 같은 높이에서 시작하는 왼쪽 칸의 줄 */
+  .post-ruling {
+    grid-area: 2 / 1 / 4 / 2;
+    background: var(--lines);
+  }
 
-/* ===== TOC Header Hiding ===== */
-.toc-header-hidden {
-  display: none !important;
-}
+  .post-side {
+    position: relative;
+    grid-area: 1 / 1 / 4 / 2;
+    border-right: 4px double var(--red-line);
+  }
 
-/* Hide common TOC structures by default */
-.blog-post-content .table-of-contents,
-.blog-post-content .toc,
-.blog-post-content code.language-toc,
-.blog-post-content pre[class*='language-toc'],
-.blog-post-content pre:has(code.language-toc) {
-  display: none !important;
-}
+  .post-side-inner {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    padding: var(--r) 22px 0;
+    overflow-y: auto;
+    background:
+      var(--lines) local,
+      var(--paper);
+    scrollbar-width: thin;
+  }
 
-/* Hide TOC code blocks in different formats */
-.blog-post-content pre code[class*='language-toc'],
-.blog-post-content code[class*='toc'],
-.blog-post-content pre[data-language='toc'] {
-  display: none !important;
-}
+  .post-side dt {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 700;
+  }
 
-/* Hide parent pre elements containing TOC */
-.blog-post-content pre:has(code[class*='toc']) {
-  display: none !important;
-}
+  .post-side dd {
+    margin-bottom: var(--r);
+    color: var(--pen);
+    font-family: var(--font-hand);
+    font-size: 27px;
+    font-weight: 700;
+  }
 
-/* Hide TOC heading titles - using data attributes set by JavaScript */
-.blog-post-content h1[data-toc-title],
-.blog-post-content h2[data-toc-title],
-.blog-post-content h3[data-toc-title],
-.blog-post-content h4[data-toc-title],
-.blog-post-content h5[data-toc-title],
-.blog-post-content h6[data-toc-title] {
-  display: none !important;
-}
+  .post-side .spent {
+    color: var(--red);
+  }
 
-/* Additional patterns to catch common TOC titles immediately */
-.blog-post-content h2:nth-of-type(1) {
-  /* First h2 is often TOC in Korean blogs - check if it contains TOC keywords */
-}
+  .post-head,
+  .prose > *,
+  .post-foot {
+    --inset: 40px;
+    --outset: max(56px, 100% - 764px);
+  }
 
-/* Hide any heading that's immediately followed by a TOC code block */
-.blog-post-content h1:has(+ pre[class*='language-toc']),
-.blog-post-content h2:has(+ pre[class*='language-toc']),
-.blog-post-content h3:has(+ pre[class*='language-toc']),
-.blog-post-content h4:has(+ pre[class*='language-toc']),
-.blog-post-content h5:has(+ pre[class*='language-toc']),
-.blog-post-content h6:has(+ pre[class*='language-toc']) {
-  display: none !important;
-}
+  .post-head {
+    grid-area: 1 / 2 / 2 / 3;
+    padding: var(--r) var(--outset) calc(var(--r) / 2) var(--inset);
+    border-bottom: 1.5px solid var(--rule-soft);
+  }
 
-/* Hide headings that have empty content after TOC code block */
-.blog-post-content h1:has(+ pre code[class*='toc']),
-.blog-post-content h2:has(+ pre code[class*='toc']),
-.blog-post-content h3:has(+ pre code[class*='toc']),
-.blog-post-content h4:has(+ pre code[class*='toc']),
-.blog-post-content h5:has(+ pre code[class*='toc']),
-.blog-post-content h6:has(+ pre code[class*='toc']) {
-  display: none !important;
-}
+  .post-title {
+    font-family: var(--font-title);
+    font-size: clamp(29px, 3vw, 40px);
+    font-weight: 700;
+    line-height: calc(var(--r) * 1.5);
+    letter-spacing: -0.04em;
+  }
 
-/* Hide any TOC-related content that might slip through to post lists */
-[data-testid='post-list'] article [data-toc-excerpt] {
-  display: none !important;
+  /* 항목의 줄 간격이 장부 줄과 달라 줄 무늬를 덮는다 */
+  .toc {
+    margin-inline: -22px;
+    padding: 0 22px 16px;
+    background: var(--paper);
+  }
+
+  .toc ul {
+    border-top: 1.5px solid var(--rule-soft);
+  }
+
+  .toc li {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .toc li li a {
+    padding-left: 14px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 6px 0;
+    border-bottom: 1.5px solid var(--rule-soft);
+  }
+
+  .toc ul ul {
+    border-top: 0;
+  }
+
+  .toc a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .toc .toc-active {
+    color: var(--pen);
+    font-weight: 800;
+    box-shadow: inset 0 -3px 0 var(--pen);
+  }
+
+  .post-foot {
+    grid-area: 3 / 2 / 4 / 3;
+    padding: 0 0 var(--r);
+    background: var(--paper);
+  }
+
+  .post-foot > section {
+    padding: var(--r) var(--outset) var(--r) var(--inset);
+    border-top: 4px double var(--rule);
+  }
+
+  /* 표는 칸이 넷이라 종이 폭을 다 쓴다 */
+  .post-foot > .wide {
+    padding-inline: 0;
+    padding-bottom: 0;
+  }
+
+  .post-foot h2 {
+    margin-bottom: calc(var(--r) / 2);
+    font-family: var(--font-title);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .post-foot > .wide > h2 {
+    padding-inline: var(--inset);
+  }
+
+  @media (max-width: 820px) {
+    /* 날짜·쓴 것·남은 것, 제목, 차례, 본문 순서로 쌓는다 */
+    .post {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-ruling {
+      display: none;
+    }
+
+    .post-side,
+    .post-side-inner {
+      display: contents;
+    }
+
+    .post-side dl {
+      display: grid;
+      order: -1;
+      grid-template-columns: auto 1fr;
+      gap: 0 14px;
+      padding: 12px 18px;
+      border-bottom: 4px double var(--red-line);
+    }
+
+    .post-side dd {
+      margin: 0;
+      font-size: 23px;
+    }
+
+    .toc {
+      margin: 0;
+      padding: 8px 18px;
+      border-bottom: 1.5px solid var(--rule-soft);
+    }
+
+    .post-head,
+    .prose > *,
+    .post-foot {
+      --inset: 18px;
+      --outset: 18px;
+    }
+
+    .post-title {
+      font-size: 28px;
+      line-height: calc(var(--r) * 1.32);
+    }
+
+    .post-head {
+      padding-block: calc(var(--r) / 2);
+    }
+
+    .toc[data-open='false'] ul {
+      display: none;
+    }
+
+    .toc li {
+      font-size: 16px;
+    }
+
+    .toc a {
+      padding: 11px 0;
+    }
+  }
+
+  /*
+   * ── 본문 ──
+   * 줄 무늬는 종이가 아니라 글 요소마다 자기 첫 줄에서 시작한다. 코드·표·그림의 높이가
+   * 장부 줄과 어긋나더라도 그 뒤의 글자가 줄에 걸리지 않는다.
+   */
+  .prose {
+    grid-area: 2 / 2 / 3 / 3;
+    container-type: inline-size;
+    padding-top: var(--r);
+    background: var(--lines);
+  }
+
+  .prose > * {
+    padding-inline: var(--inset) var(--outset);
+  }
+
+  .prose > :is(p, ul, ol, blockquote, hr, h1, h2, h3, h4, h5, h6) {
+    background: var(--lines), var(--paper);
+  }
+
+  .prose > :is(p, ul, ol, blockquote) {
+    padding-bottom: var(--r);
+  }
+
+  .prose > :is(h1, h2) {
+    padding-block: var(--r);
+    font-family: var(--font-title);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .prose > :is(h1, h2):first-child,
+  .prose > hr + :is(h1, h2) {
+    padding-top: 0;
+  }
+
+  .prose > h3 {
+    font-family: var(--font-title);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .prose > :is(h4, h5, h6) {
+    font-weight: 800;
+  }
+
+  .prose :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: calc(var(--r) / 2);
+  }
+
+  .prose > hr {
+    height: var(--r);
+    border: 0;
+    border-bottom: 4px double var(--rule);
+  }
+
+  .prose strong {
+    font-weight: 700;
+  }
+
+  .prose a:not(.heading-anchor, .zoom) {
+    color: var(--pen);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .prose a:not(.heading-anchor, .zoom):hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .prose ul {
+    list-style: disc;
+  }
+
+  .prose ol {
+    list-style: decimal;
+  }
+
+  .prose > :is(ul, ol) {
+    padding-left: calc(var(--inset) + 26px);
+  }
+
+  .prose li :is(ul, ol) {
+    padding-left: 26px;
+  }
+
+  .prose li::marker {
+    color: var(--muted);
+  }
+
+  .prose > blockquote {
+    padding-left: calc(var(--inset) + 26px);
+    color: var(--pen);
+    font-family: var(--font-hand);
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  /* 고정폭 글꼴이 줄 높이를 밀어내지 않게 자기 줄 높이를 없앤다 */
+  .prose :not(pre) > code {
+    padding: 1px 5px;
+    background: var(--band);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    line-height: 0;
+  }
+
+  /* 코드 세 줄이 장부 두 줄. 줄 수는 post-html.ts 가 적어 준다 */
+  .prose pre {
+    height: calc(var(--rows) * var(--r));
+    margin-bottom: var(--r);
+    padding: calc((var(--rows) - var(--code-lines) * 2 / 3) * var(--r) / 2) 16px
+      0;
+    overflow: auto hidden;
+    background: var(--band);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: calc(var(--r) * 2 / 3);
+    word-break: normal;
+    overflow-wrap: normal;
+    scrollbar-width: thin;
+  }
+
+  .prose > :is(pre, .table-scroll) {
+    margin-inline: var(--inset) var(--outset);
+  }
+
+  .prose .table-scroll {
+    margin-bottom: var(--r);
+    padding-inline: 0;
+    overflow-x: auto;
+    background: var(--paper);
+    outline: 1.5px solid var(--rule);
+    outline-offset: -1.5px;
+    scrollbar-width: thin;
+  }
+
+  /* 칸 사이의 선은 높이를 차지하지 않게 그림자로 긋는다 */
+  .prose table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 16px;
+    overflow-wrap: normal;
+  }
+
+  .prose :is(th, td) {
+    min-width: 5em;
+    padding: 0 12px;
+    box-shadow: inset -1.5px -1.5px 0 var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose th {
+    background: var(--band);
+    font-weight: 800;
+  }
+
+  /* 그림이 끝나는 자리를 다음 줄에 맞춘다. 세로로 긴 사진은 화면 하나에 들어오게 줄인다 */
+  .prose .zoom {
+    --column: min(100cqi - var(--inset) - 56px, 724px);
+    --shown: min(
+      var(--column),
+      var(--width, 100%),
+      var(--r) * 22 / var(--ratio, 1)
+    );
+    --height: calc(var(--shown) * var(--ratio, 1));
+    display: block;
+    width: fit-content;
+    margin-bottom: calc(round(up, var(--height), var(--r)) - var(--height));
+    cursor: zoom-in;
+  }
+
+  .prose .zoom img {
+    width: var(--shown);
+    height: auto;
+    background: #ffffff;
+    outline: 1.5px solid var(--rule);
+  }
+
+  .prose .token:is(.comment, .prolog, .doctype, .cdata) {
+    color: var(--code-comment);
+  }
+
+  .prose
+    .token:is(
+      .keyword,
+      .operator,
+      .boolean,
+      .atrule,
+      .important,
+      .deleted,
+      .rule
+    ) {
+    color: var(--code-keyword);
+  }
+
+  .prose
+    .token:is(.string, .char, .attr-value, .template-string, .url, .inserted) {
+    color: var(--code-string);
+  }
+
+  .prose .token:is(.number, .constant, .symbol, .variable, .regex) {
+    color: var(--code-number);
+  }
+
+  .prose
+    .token:is(
+      .function,
+      .class-name,
+      .tag,
+      .selector,
+      .property,
+      .attr-name,
+      .builtin,
+      .key
+    ) {
+    color: var(--code-name);
+  }
+
+  @media (max-width: 820px) {
+    .prose > :is(h1, h2) {
+      font-size: 23px;
+    }
+
+    .prose > h3 {
+      font-size: 20px;
+    }
+
+    .prose pre {
+      font-size: 14px;
+    }
+
+    .prose .zoom {
+      --column: calc(100cqi - 36px);
+    }
+  }
 }

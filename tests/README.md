@@ -17,15 +17,15 @@ npm run test:e2e
 
 ## 파일
 
-| 파일                      | 확인하는 것                                                        |
-| ------------------------- | ------------------------------------------------------------------ |
-| `blog-navigation.spec.ts` | 글 목록, 페이지 나누기, 헤더 메뉴, 테마, 뒤로가기, 모바일 메뉴     |
-| `blog-post.spec.ts`       | 글 본문, 글 정보, 목차, 코드 색, 이미지 크게 보기, 공유, 날짜      |
-| `image-paths.spec.ts`     | 글 폴더의 이미지가 맞는 주소로 나오는지                            |
-| `search-and-tags.spec.ts` | 검색, 태그 목록, 태그별 글 목록                                    |
-| `url-routing.spec.ts`     | 한글·인코딩된 주소, 카테고리별 주소, 없는 주소                     |
-| `accessibility.spec.ts`   | 키보드, 이름표, 명도 대비, 글꼴, 스크립트 오류, 휴대폰 화면        |
-| `static-export.spec.ts`   | `out/` 의 글·사이트맵·RSS·robots·canonical·구조화 데이터·끊긴 링크 |
+| 파일                      | 확인하는 것                                                            |
+| ------------------------- | ---------------------------------------------------------------------- |
+| `blog-navigation.spec.ts` | 장부의 글 목록·연도·두 칸, 헤더 메뉴, 테마, 뒤로가기, 휴대폰 화면      |
+| `blog-post.spec.ts`       | 글 본문, 장부 줄, 글 정보, 목차, 코드 색, 이미지 크게 보기, 공유, 날짜 |
+| `image-paths.spec.ts`     | 글 폴더의 이미지가 맞는 주소로 나오는지                                |
+| `search-and-tags.spec.ts` | 검색, 태그 목록, 태그별 글 목록                                        |
+| `url-routing.spec.ts`     | 한글·인코딩된 주소, 카테고리별 주소, 없는 주소                         |
+| `accessibility.spec.ts`   | 키보드, 이름표, 명도 대비, 글꼴, 스크립트 오류, 휴대폰 화면            |
+| `static-export.spec.ts`   | `out/` 의 글·사이트맵·RSS·robots·canonical·구조화 데이터·끊긴 링크     |
 
 `utils/` 의 도우미:
 

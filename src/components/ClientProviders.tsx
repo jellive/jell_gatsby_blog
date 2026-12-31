@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { CommandPaletteProvider } from '@/components/CommandPalette/CommandPaletteProvider'
 
-// ssr: false dynamic imports must live in a Client Component (Next.js 15+)
+// ssr: false 는 클라이언트 컴포넌트 안에서만 쓸 수 있다
 const GoogleAnalytics = dynamic(
   () => import('@/components/Analytics/GoogleAnalytics'),
   { ssr: false }
@@ -18,11 +18,6 @@ const WebVitals = dynamic(() => import('@/components/Analytics/WebVitals'), {
 const ScrollToTop = dynamic(() => import('@/components/ScrollToTop'), {
   ssr: false,
 })
-
-const FontAwesomeInit = dynamic(
-  () => import('@/components/FontAwesome/FontAwesomeInit'),
-  { ssr: false }
-)
 const CacheChecker = dynamic(() => import('@/components/CacheChecker'), {
   ssr: false,
 })
@@ -30,7 +25,6 @@ const CacheChecker = dynamic(() => import('@/components/CacheChecker'), {
 export function ClientProviders({ children }: { children: React.ReactNode }) {
   return (
     <CommandPaletteProvider>
-      <FontAwesomeInit />
       <CacheChecker />
       <GoogleAnalytics />
       <GoogleAdSense />

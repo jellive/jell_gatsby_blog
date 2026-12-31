@@ -34,10 +34,9 @@ graph TB
     end
 
     subgraph UI["UI Layer"]
-        COMP["React 19 Components<br/>shadcn/ui + Radix UI"]
+        COMP["React 19 Components<br/>ledger tables + Radix Dialog"]
         THEME["Tailwind CSS 4<br/>Dark mode"]
         CMD["Command Palette<br/>cmdk"]
-        MOBILE["Mobile Bottom Nav<br/>Responsive layout"]
         SHARE["share-links<br/>Social sharing"]
     end
 
@@ -46,7 +45,6 @@ graph TB
         NEWSLETTER["Newsletter<br/>subscription"]
         SEARCH["Client-side Search<br/>tag + full-text"]
         EDITOR["Blog Editor<br/>/editor route"]
-        I18N["FontAwesome icons"]
         ANALYTICS["Web Vitals<br/>Analytics"]
     end
 
@@ -86,25 +84,26 @@ flowchart LR
 ![Netlify](https://img.shields.io/badge/Netlify-deploy-00C7B7?logo=netlify)
 ![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright)
 
-| Category         | Technology                 | Notes                  |
-| ---------------- | -------------------------- | ---------------------- |
-| Framework        | Next.js 16 (App Router)    | SSG + ISR              |
-| React            | React 19                   | Server Components      |
-| Language         | TypeScript 6               | Strict mode            |
-| Styling          | Tailwind CSS 4 + shadcn/ui | Radix UI primitives    |
-| Markdown         | remark + rehype            | Full pipeline          |
-| Frontmatter      | gray-matter                | YAML metadata          |
-| Syntax highlight | rehype-prism-plus          | 200+ languages         |
-| Search           | cmdk + client-side         | Command palette        |
-| Comments         | Disqus                     | Per-post threads       |
-| Icons            | FontAwesome 7              | Brand + solid          |
-| Social           | plain share links          | Multi-platform sharing |
-| RSS              | Custom route               | `/rss` endpoint        |
-| Sitemap          | Next.js `sitemap.ts`       | Auto-generated         |
-| Testing (E2E)    | Playwright                 | Cross-browser          |
-| Testing (Unit)   | Jest + Testing Library     | Component tests        |
-| Deploy           | Netlify                    | Auto-deploy from main  |
-| Analytics        | web-vitals                 | Core Web Vitals        |
+| Category         | Technology              | Notes                   |
+| ---------------- | ----------------------- | ----------------------- |
+| Framework        | Next.js 16 (App Router) | SSG + ISR               |
+| React            | React 19                | Server Components       |
+| Language         | TypeScript 6            | Strict mode             |
+| Styling          | Tailwind CSS 4          | See `design-system.md`  |
+| Markdown         | remark + rehype         | Full pipeline           |
+| Frontmatter      | gray-matter             | YAML metadata           |
+| Syntax highlight | rehype-prism-plus       | 200+ languages          |
+| Search           | cmdk + client-side      | Command palette         |
+| Comments         | Disqus                  | Per-post threads        |
+| Icons            | lucide-react            | Outline SVG             |
+| Fonts            | `next/font/local`       | Subsets built by script |
+| Social           | plain share links       | Multi-platform sharing  |
+| RSS              | Custom route            | `/rss` endpoint         |
+| Sitemap          | Next.js `sitemap.ts`    | Auto-generated          |
+| Testing (E2E)    | Playwright              | Cross-browser           |
+| Testing (Unit)   | Jest + Testing Library  | Component tests         |
+| Deploy           | Netlify                 | Auto-deploy from main   |
+| Analytics        | web-vitals              | Core Web Vitals         |
 
 ---
 
@@ -137,8 +136,15 @@ date: '2025-01-15'
 tags: ['nextjs', 'typescript', 'tutorial']
 category: 'dev/js'
 description: 'Brief description for SEO and post list'
+spent: '경보 228건' # optional
+left: '3주 동안 안 돌던 시험 찾음' # optional
 ---
 ```
+
+`spent`(쓴 것) and `left`(남은 것) fill the two handwritten columns of the
+ledger on the home page and the margin of the post. Write what the post itself
+says you put in and what remained, in a few words (24 characters or less).
+Leave them out or empty and the columns stay blank.
 
 ---
 
@@ -168,19 +174,19 @@ jell_gatsby_blog/
 │   │   └── page.tsx             # Home page
 │   ├── components/
 │   │   ├── Header/              # Site header + nav
-│   │   ├── Footer.tsx           # Site footer
-│   │   ├── PostContent/         # Markdown renderer
+│   │   ├── Footer.tsx           # Site footer + author
+│   │   ├── Ledger/              # Post list as a ledger table
+│   │   ├── PostContent/         # One post on ledger paper
+│   │   ├── Toc/                 # Table of contents
+│   │   ├── ImageViewer/         # Enlarged images
 │   │   ├── PostInteraction/     # Like, share, comments
 │   │   ├── Comments/            # Disqus integration
 │   │   ├── CommandPalette/      # cmdk search UI
-│   │   ├── MobileBottomNav/     # Mobile navigation
 │   │   ├── Newsletter/          # Email subscription
-│   │   ├── OptimizedImage/      # next/image wrapper
-│   │   ├── Bio/                 # Author bio card
 │   │   └── Analytics/           # Web Vitals tracker
 │   ├── lib/                     # Utilities
-│   │   └── posts.ts             # Markdown loading + parsing
-│   ├── hooks/                   # Custom hooks
+│   │   ├── markdown.ts          # Markdown loading + parsing
+│   │   └── ledger.ts            # Ledger rows from posts
 │   └── types/                   # TypeScript types
 ├── public/                      # Static assets
 ├── scripts/
@@ -240,6 +246,15 @@ npm run blog:validate
 npm run blog:analyze-style
 ```
 
+### Fonts
+
+`src/app/fonts/` holds Noto Sans KR (body), Gowun Batang (titles) and Gaegu
+(the handwritten columns), all under the SIL Open Font License. Each one is cut
+into three files: characters on the home page, the rest used in posts, and the
+remaining 2,350 common Hangul syllables. A post with new characters works
+without a rebuild; `npm run fonts` (needs [uv](https://docs.astral.sh/uv/))
+only moves them into the smaller files.
+
 ---
 
 ## Scripts Reference
@@ -257,6 +272,7 @@ npm run blog:analyze-style
 | `npm run analyze`            | Bundle analyzer          |
 | `npm run blog:new`           | Scaffold new post        |
 | `npm run blog:validate`      | Validate post quality    |
+| `npm run fonts`              | Rebuild font subsets     |
 | `npm run format`             | Prettier format          |
 
 ---
@@ -304,7 +320,7 @@ The blog deploys automatically to **Netlify** on push to `main`:
 
 - **SSG**: All post pages pre-rendered at build time
 - **Image optimization**: `next/image` with Sharp
-- **Font**: System font stack — zero font load time
+- **Font**: Self-hosted subsets, split so a page downloads only the characters it shows
 - **Code splitting**: Per-page JS chunks
 - **RSS**: Fully generated at `/rss`
 - **Sitemap**: Auto-generated via `sitemap.ts`
@@ -315,7 +331,6 @@ The blog deploys automatically to **Netlify** on push to `main`:
 
 - [ ] Dark/light mode toggle persistence
 - [ ] Reading progress indicator
-- [ ] Related posts recommendation
 - [ ] Post view count tracking
 - [ ] Series / multi-part post support
 - [ ] Algolia search integration

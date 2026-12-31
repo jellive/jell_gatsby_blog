@@ -36,6 +36,7 @@
     "blog:validate": "node scripts/blog/quality/validate.js",
     "blog:analyze-style": "node scripts/blog/style/analyze.js",
     "blog:generate": "node scripts/blog/generate/generator.js",
+    "fonts": "uv run scripts/fonts/build.py",
     "prepare": "husky || exit 0"
   },
   "dependencies": {

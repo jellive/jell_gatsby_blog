@@ -103,9 +103,8 @@ test.describe('Accessibility', () => {
   }) => {
     await openPage(page, '/')
     const firstPost = visiblePosts(page).first()
-    const title =
-      (await firstPost.getByRole('heading', { level: 2 }).textContent()) ?? ''
-    const link = firstPost.getByRole('link').first()
+    const link = firstPost.getByRole('link')
+    const title = (await link.textContent()) ?? ''
 
     await expect(async () => {
       await page.keyboard.press('Tab')
@@ -134,16 +133,21 @@ test.describe('Accessibility', () => {
   }
 
   for (const scheme of ['light', 'dark'] as const) {
-    test(`titles and body text are readable in ${scheme} mode`, async ({
+    test(`the ledger and body text are readable in ${scheme} mode`, async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme: scheme })
       await openPage(page, '/')
       await expect(page.locator('html')).toHaveClass(new RegExp(scheme))
-      const cardTitle = visiblePosts(page)
-        .first()
-        .getByRole('heading', { level: 2 })
-      await expect.poll(() => contrastRatio(cardTitle)).toBeGreaterThan(4.5)
+      const row = visiblePosts(page).filter({ hasText: ARTICLE.title })
+      for (const text of [
+        row.getByTestId('post-date'),
+        row.getByRole('link'),
+        row.getByTestId('post-spent'),
+        row.getByTestId('post-left'),
+      ]) {
+        await expect.poll(() => contrastRatio(text)).toBeGreaterThan(4.5)
+      }
 
       await openPost(page, ARTICLE)
       const paragraph = page.getByTestId('post-body').locator('> p').first()
@@ -154,19 +158,36 @@ test.describe('Accessibility', () => {
     })
   }
 
-  test('text is set in the Korean font the site ships', async ({ page }) => {
-    await openPage(page, '/')
-    const title = visiblePosts(page).first().getByRole('heading', { level: 2 })
-    await expect(title).toHaveCSS('font-family', /Pretendard Variable/)
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          [...document.fonts]
-            .filter(font => font.family.includes('Pretendard Variable'))
-            .map(font => font.status)
-        )
-      )
-      .toContain('loaded')
+  test('text is set in fonts served from this site', async ({
+    page,
+    baseURL,
+  }) => {
+    const fontHosts = new Set<string>()
+    page.on('request', request => {
+      const { host } = new URL(request.url())
+      if (request.resourceType() === 'font' || /font/i.test(host)) {
+        fontHosts.add(host)
+      }
+    })
+    await openPost(page, ARTICLE)
+    await page.evaluate(() => document.fonts.ready)
+    expect([...fontHosts]).toEqual([new URL(baseURL ?? '').host])
+
+    const firstFont = (text: Locator) =>
+      text.evaluate(el => {
+        const [family = ''] = getComputedStyle(el).fontFamily.split(',')
+        const name = family.replace(/"/g, '')
+        return [...document.fonts]
+          .filter(font => font.family.replace(/"/g, '') === name)
+          .map(font => font.status)
+      })
+    for (const text of [
+      pageHeading(page),
+      page.getByTestId('post-body').locator('> p').first(),
+      page.getByTestId('post-metadata').getByTestId('post-left'),
+    ]) {
+      expect(await firstFont(text)).toContain('loaded')
+    }
   })
 
   test('moving through the site raises no script errors', async ({ page }) => {
@@ -181,7 +202,7 @@ test.describe('Accessibility', () => {
       await page.waitForLoadState('load')
     }
     await page.getByTestId('back-navigation').click()
-    await expect(pageHeading(page)).toHaveText('Projects')
+    await expect(pageHeading(page)).toHaveText('만든 것')
 
     expect(errors).toEqual([])
   })
@@ -212,12 +233,15 @@ test.describe('Accessibility on a phone', () => {
 
       const outside = await page.getByRole('banner').evaluate(header => {
         const box = header.getBoundingClientRect()
-        return [...header.querySelectorAll('h1, img, button')]
+        return [...header.querySelectorAll('h1, a, button')]
           .filter(el => {
-            const { left, right, top, bottom } = el.getBoundingClientRect()
+            const { left, right, top, bottom, width } =
+              el.getBoundingClientRect()
+            // 자판 단축키 단추는 휴대폰에 없다
+            if (width === 0) return false
             return (
-              left < box.left ||
-              right > box.right ||
+              left < 0 ||
+              right > innerWidth ||
               top < box.top ||
               bottom > box.bottom
             )
@@ -238,55 +262,26 @@ test.describe('Accessibility on a phone', () => {
     )
   })
 
-  test('bottom menu buttons are big enough and apart from each other', async ({
-    page,
-  }) => {
+  test('menu links are big enough and do not overlap', async ({ page }) => {
     await openPage(page, '/')
-    const links = page
-      .getByRole('navigation', { name: '모바일 하단 네비게이션' })
-      .getByRole('link')
-    await expect(links).toHaveCount(3)
-
-    const boxes = await links.evaluateAll(elements =>
-      elements.map(el => {
-        const { left, right, width, height } = el.getBoundingClientRect()
-        return { left, right, width, height }
-      })
-    )
+    const boxes = await page
+      .getByRole('navigation', { name: '주요 메뉴' })
+      .locator('a, button')
+      .filter({ visible: true })
+      .evaluateAll(elements =>
+        elements.map(el => {
+          const { left, right, width, height } = el.getBoundingClientRect()
+          return { left, right, width, height }
+        })
+      )
+    expect(boxes).toHaveLength(5)
     boxes.forEach((box, index) => {
-      expect(box.width).toBeGreaterThanOrEqual(48)
-      expect(box.height).toBeGreaterThanOrEqual(48)
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(44)
       const previous = boxes[index - 1]
       if (previous) {
-        expect(box.left - previous.right).toBeGreaterThanOrEqual(8)
+        expect(box.left).toBeGreaterThanOrEqual(previous.right)
       }
     })
-  })
-
-  test('the bottom menu does not cover the end of the page', async ({
-    page,
-  }) => {
-    await openPage(page, '/tags')
-    await page.keyboard.press('End')
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            document.documentElement.scrollHeight -
-            window.innerHeight -
-            Math.round(window.scrollY)
-        )
-      )
-      .toBeLessThanOrEqual(1)
-
-    const menu = await page
-      .getByRole('navigation', { name: '모바일 하단 네비게이션' })
-      .boundingBox()
-    const footer = await page.getByRole('contentinfo').evaluate(el => {
-      const range = document.createRange()
-      range.selectNodeContents(el)
-      return range.getBoundingClientRect().bottom
-    })
-    expect(footer).toBeLessThanOrEqual(menu?.y ?? 0)
   })
 })

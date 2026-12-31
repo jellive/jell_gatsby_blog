@@ -10,8 +10,8 @@ export async function GET() {
     description: siteConfig.description,
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#3b82f6',
+    background_color: '#17523f',
+    theme_color: '#17523f',
     lang: 'ko',
     orientation: 'portrait-primary',
     icons: [

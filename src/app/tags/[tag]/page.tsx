@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getAllTags, getPostsByTag } from '@/lib/markdown'
-import PostListWithPagination from '@/components/PostListWithPagination'
+import { toLedgerEntry } from '@/lib/ledger'
+import { PostLedger } from '@/components/Ledger'
 import type { Metadata } from 'next'
 import { siteConfig } from '@/lib/config'
 import { pageAlternates } from '@/lib/page-alternates'
@@ -65,22 +66,15 @@ export default async function TagPage({ params }: TagPageProps) {
   }
 
   return (
-    <main className="min-h-screen">
-      <div className="max-w-container px-content py-content mx-auto">
-        {/* 태그 헤더 */}
-        <div className="mb-8 text-center">
-          <h1 className="text-foreground mb-2 text-3xl font-bold tracking-tight md:text-4xl">
-            <span className="text-primary">#</span>
-            {decodedTag}
-          </h1>
-          <p className="text-muted-foreground text-lg">
-            {posts.length}개의 포스트
-          </p>
-        </div>
-
-        {/* 포스트 리스트 */}
-        <PostListWithPagination posts={posts} postsPerPage={10} />
-      </div>
-    </main>
+    <div className="sheet">
+      <header className="sheet-head">
+        <h1>#{decodedTag}</h1>
+        <p>{posts.length}개의 포스트</p>
+      </header>
+      <PostLedger
+        label={`${decodedTag} 태그가 붙은 글`}
+        entries={posts.map(toLedgerEntry)}
+      />
+    </div>
   )
 }

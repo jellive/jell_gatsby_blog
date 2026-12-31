@@ -7,10 +7,10 @@ import { pageAlternates } from '@/lib/page-alternates'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { ClientProviders } from '@/components/ClientProviders'
-import MobileBottomNav from '@/components/MobileBottomNav'
+import { themeScript } from '@/lib/theme'
+import { fontVariables } from './fonts'
 
 const StructuredData = dynamic(() => import('@/components/StructuredData'))
-// Google Fonts will be loaded via CDN in the head section
 
 // Viewport configuration for mobile optimization
 export const viewport: Viewport = {
@@ -19,8 +19,8 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f5f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b0c0e' },
+    { media: '(prefers-color-scheme: light)', color: '#17523f' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d3527' },
   ],
 }
 
@@ -58,9 +58,9 @@ export const metadata: Metadata = {
     'apple-mobile-web-app-status-bar-style': 'black-translucent',
     'apple-mobile-web-app-title': siteConfig.title,
     'mobile-web-app-capable': 'yes',
-    'msapplication-TileColor': '#0b0c0e',
+    'msapplication-TileColor': '#17523f',
     'msapplication-config': '/browserconfig.xml',
-    'theme-color': '#0b0c0e',
+    'theme-color': '#17523f',
     'google-adsense-account': 'ca-pub-5518615618879832',
   },
 }
@@ -71,77 +71,30 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="ko">
+    // 아래 스크립트가 React 보다 먼저 class 를 붙인다
+    <html lang="ko" className={fontVariables} suppressHydrationWarning>
       <head>
-        {/* Pretendard Font CDN with performance optimization */}
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-
-        {/* Pretendard Variable Font - Primary Korean font */}
-        <link
-          rel="preload"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/pretendard.css"
-          rel="stylesheet"
-        />
-
-        {/* Google Fonts: IBM Plex Mono (Editorial Display) & JetBrains Mono (Code) */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-
-        {/* Fallback fonts for compatibility - with display=swap for LCP optimization */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body
-        className="bg-background text-foreground min-h-screen font-sans antialiased transition-colors duration-300"
-        style={{
-          backgroundColor: 'var(--background, #f7f5f0)',
-          color: 'var(--foreground, #1a1815)',
-          fontFamily:
-            'var(--font-korean, "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, system-ui, sans-serif)',
-        }}
-      >
+      <body>
         <StructuredData type="website" />
 
-        {/* Skip to Content Link for Keyboard Navigation */}
         <a
           href="#main-content"
-          className="skip-to-content"
-          aria-label="메인 콘텐츠로 건너뛰기"
+          className="stamp bg-paper sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
         >
           메인 콘텐츠로 건너뛰기
         </a>
 
         <ClientProviders>
-          <Header siteTitle={siteConfig.title} />
-          <div id="content" className="w-full max-w-full">
-            <main
-              id="main-content"
-              role="main"
-              tabIndex={-1}
-              className="mx-auto w-full max-w-7xl px-6 md:px-8 lg:px-12"
-            >
+          <div className="book">
+            <Header siteTitle={siteConfig.title} />
+            <main id="main-content" tabIndex={-1}>
               {children}
             </main>
             <Footer />
           </div>
         </ClientProviders>
-        <MobileBottomNav />
         <Script
           src="https://umami.jell.kr/script.js"
           data-website-id="f6cb9a61-ff71-4309-a4dd-7b592018d440"

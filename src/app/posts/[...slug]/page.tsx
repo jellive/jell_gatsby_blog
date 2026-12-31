@@ -1,5 +1,9 @@
 import { notFound } from 'next/navigation'
+import { neighbours, toLedgerEntry } from '@/lib/ledger'
 import { getAllPosts, getPostBySlug } from '@/lib/markdown'
+import { layOutPostHtml } from '@/lib/post-html'
+import { postImageSizes } from '@/lib/post-images'
+import { getRelatedPosts } from '@/lib/related-posts'
 import { markdownToPlainText, truncate } from '@/lib/plain-text'
 import { siteConfig } from '@/lib/config'
 import { pageAlternates } from '@/lib/page-alternates'
@@ -102,6 +106,11 @@ export default async function PostPage({ params }: PostPageProps) {
 
   const postUrl = `${siteConfig.siteUrl}/posts/${decodedSlug}`
   const excerpt = truncate(markdownToPlainText(post.content), 155)
+  const allPosts = await getAllPosts()
+  const html = layOutPostHtml(
+    post.htmlContent,
+    await postImageSizes(post.htmlContent)
+  )
 
   return (
     <>
@@ -119,7 +128,12 @@ export default async function PostPage({ params }: PostPageProps) {
           category: post.frontMatter.category,
         }}
       />
-      <PostContent post={post} slug={decodedSlug} />
+      <PostContent
+        post={post}
+        html={html}
+        {...neighbours(allPosts, post.slug)}
+        related={getRelatedPosts(post, allPosts).map(toLedgerEntry)}
+      />
     </>
   )
 }

@@ -1,54 +1,31 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
-import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome'
-import { faChevronUp } from '@fortawesome/free-solid-svg-icons'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { useEffect, useState } from 'react'
+import { ArrowUp } from 'lucide-react'
 
-const ScrollToTop = () => {
+export default function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentYPos = window.pageYOffset
-      setIsVisible(currentYPos > 400) // Show button after scrolling 400px
-    }
-
-    document.addEventListener('scroll', handleScroll)
-    return () => document.removeEventListener('scroll', handleScroll)
+    const check = () => setIsVisible(window.scrollY > 400)
+    document.addEventListener('scroll', check, { passive: true })
+    return () => document.removeEventListener('scroll', check)
   }, [])
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  if (!isVisible) return null
 
   return (
-    <Button
-      id="scroll-to-top"
-      variant="outline"
-      size="icon"
-      className={cn(
-        'fixed right-6 bottom-6 z-50 h-12 w-12 rounded-full',
-        'border-border/50 bg-card/90 backdrop-blur-xs',
-        'hover:border-primary hover:bg-primary hover:text-primary-foreground',
-        'transition-all duration-300 ease-in-out',
-        'shadow-lg hover:scale-110 hover:shadow-xl',
-        'focus:ring-primary focus:ring-2 focus:ring-offset-2',
-        isVisible
-          ? 'pointer-events-auto translate-y-0 opacity-100'
-          : 'pointer-events-none translate-y-4 opacity-0'
-      )}
-      onClick={scrollToTop}
+    <button
+      type="button"
+      onClick={() => {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+        window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+      }}
       aria-label="맨 위로 이동"
       title="맨 위로 이동"
+      className="bg-cloth text-cloth-ink border-paper fixed right-3 bottom-3 z-40 flex size-12 items-center justify-center rounded-[3px] border-2"
     >
-      <Fa
-        icon={faChevronUp}
-        className="text-lg transition-transform duration-200 hover:scale-110"
-      />
-    </Button>
+      <ArrowUp aria-hidden="true" strokeWidth={2.5} />
+    </button>
   )
 }
-
-export default ScrollToTop
