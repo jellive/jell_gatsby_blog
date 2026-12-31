@@ -38,9 +38,5 @@ export function shareLinks({
       name: 'Reddit',
       href: `https://www.reddit.com/submit?${query({ url, title })}`,
     },
-    {
-      name: 'Pocket',
-      href: `https://getpocket.com/save?${query({ url, title })}`,
-    },
   ]
 }

@@ -265,7 +265,6 @@ test.describe('Blog Post Features', () => {
       x: 'x.com',
       linkedin: 'www.linkedin.com',
       reddit: 'www.reddit.com',
-      pocket: 'getpocket.com',
     }
     for (const [name, host] of Object.entries(networks)) {
       const link = share.getByTestId(`share-${name}`)
