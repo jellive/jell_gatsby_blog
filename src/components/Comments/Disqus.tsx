@@ -11,7 +11,7 @@ interface DisqusProps {
 
 declare global {
   interface Window {
-    DISQUS: any
+    DISQUS?: any
     disqus_config: () => void
   }
 }
@@ -54,6 +54,21 @@ export default function Disqus({ url, identifier, title }: DisqusProps) {
       document.head.appendChild(script)
     }
   }, [url, identifier, title, shortname, isProduction])
+
+  // Disqus 는 그릴 때의 글자색으로 밝은 판과 어두운 판을 고르고, 그 뒤로는 바꾸지 않는다.
+  useEffect(() => {
+    const root = document.documentElement
+    let dark = root.classList.contains('dark')
+
+    const observer = new MutationObserver(() => {
+      if (root.classList.contains('dark') === dark) return
+      dark = !dark
+      // 아직 안 떴으면 뜰 때 지금 색을 본다
+      window.DISQUS?.reset({ reload: true, config: window.disqus_config })
+    })
+    observer.observe(root, { attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
 
   if (!isProduction) {
     return <p>댓글은 프로덕션 환경에서만 표시됩니다.</p>
