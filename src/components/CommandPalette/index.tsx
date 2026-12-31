@@ -192,7 +192,7 @@ export default function CommandPalette({
 
       <CommandList className="max-h-[400px]">
         {allPosts.length === 0 && (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <p className="text-muted-foreground py-6 text-center text-sm">
             {loadFailed
               ? '글 목록을 불러오지 못했습니다. 닫았다가 다시 열어 주세요.'
               : '글 목록을 불러오는 중입니다...'}
@@ -207,13 +207,13 @@ export default function CommandPalette({
               <div className="flex flex-col items-center gap-3 py-6">
                 <Fa
                   icon={faSearch}
-                  className="text-2xl text-muted-foreground"
+                  className="text-muted-foreground text-2xl"
                 />
                 <div className="text-center">
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-foreground text-sm font-medium">
                     &quot;{searchValue}&quot;에 대한 검색 결과가 없습니다
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="text-muted-foreground mt-1 text-xs">
                     다른 키워드로 검색해보세요
                   </p>
                 </div>
@@ -240,7 +240,7 @@ export default function CommandPalette({
                       {post.frontMatter.category}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <div className="text-muted-foreground flex items-center gap-2 text-xs">
                     <Fa icon={faCalendarAlt} className="text-[10px]" />
                     <span>{formatDate(post.frontMatter.date)}</span>
                     {post.frontMatter.tags.length > 0 && (
@@ -256,7 +256,7 @@ export default function CommandPalette({
                 </div>
                 <Fa
                   icon={faArrowRight}
-                  className="mt-1 text-xs text-muted-foreground"
+                  className="text-muted-foreground mt-1 text-xs"
                 />
               </CommandItem>
             ))}
@@ -276,10 +276,10 @@ export default function CommandPalette({
                 >
                   <Fa
                     icon={faHistory}
-                    className="text-sm text-muted-foreground"
+                    className="text-muted-foreground text-sm"
                   />
                   <span className="flex-1 text-sm">{search.query}</span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-muted-foreground text-xs">
                     {new Date(search.timestamp).toLocaleDateString('ko-KR', {
                       month: 'short',
                       day: 'numeric',
@@ -316,7 +316,7 @@ export default function CommandPalette({
                         {post.frontMatter.category}
                       </Badge>
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-muted-foreground text-xs">
                       {formatDate(post.frontMatter.date)}
                     </div>
                   </div>
@@ -382,13 +382,13 @@ export default function CommandPalette({
           <>
             <CommandSeparator />
             <div className="px-3 py-2">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <div className="text-muted-foreground flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <Fa icon={faKeyboard} className="text-[10px]" />
                   <span>팁: 한글/영문으로 검색 가능</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
+                  <kbd className="bg-muted text-muted-foreground pointer-events-none inline-flex h-5 items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium opacity-100 select-none">
                     ESC
                   </kbd>
                   <span>닫기</span>

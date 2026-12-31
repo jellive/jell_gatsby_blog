@@ -1,19 +1,4 @@
 /** @type {import('next').NextConfig} */
-// Conditionally import bundle analyzer (only available in development)
-let withBundleAnalyzer = config => config
-
-if (process.env.NODE_ENV !== 'production') {
-  try {
-    const bundleAnalyzer = require('@next/bundle-analyzer')
-    withBundleAnalyzer = bundleAnalyzer({
-      enabled: process.env.ANALYZE === 'true',
-    })
-  } catch (error) {
-    // Bundle analyzer not available, continue without it
-    console.log('Bundle analyzer not available, continuing without it')
-  }
-}
-
 const nextConfig = {
   // `next dev` 는 export 모드에서 한글처럼 인코딩되는 주소와 없는 주소에 500 을 낸다
   // (인코딩된 주소를 디코딩된 정적 경로 목록과 비교한다). export 전용 검사는 빌드가 한다.
@@ -31,7 +16,6 @@ const nextConfig = {
   },
   images: {
     unoptimized: true, // Required for static export
-    domains: ['avatars.githubusercontent.com'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -54,6 +38,8 @@ const nextConfig = {
   basePath: '',
   // Enable React strict mode
   reactStrictMode: true,
+  // removeConsole 은 node_modules 를 건너뛴다. 이 패키지는 꺼진 로거를 싣고 있다.
+  transpilePackages: ['@fortawesome/react-fontawesome'],
   // Performance optimizations
   compiler: {
     removeConsole:
@@ -62,13 +48,6 @@ const nextConfig = {
             exclude: ['error', 'warn'],
           }
         : false,
-  },
-  // ESLint configuration for build
-  eslint: {
-    // Only run ESLint on these directories during build
-    dirs: ['src'],
-    // Allow production builds to complete even with ESLint warnings
-    ignoreDuringBuilds: false,
   },
   // Experimental features for performance
   experimental: {
@@ -137,4 +116,4 @@ const nextConfig = {
   },
 }
 
-export default withBundleAnalyzer(nextConfig)
+export default nextConfig

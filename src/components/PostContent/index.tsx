@@ -275,15 +275,15 @@ export default function PostContent({ post, slug }: PostContentProps) {
             {/* Post Header - clean, no card wrapping */}
             <div className="pb-8">
               {/* Accent decoration line */}
-              <div className="mb-6 h-[3px] w-12 rounded-full bg-primary" />
+              <div className="bg-primary mb-6 h-[3px] w-12 rounded-full" />
 
-              <h1 className="font-heading text-4xl font-extrabold leading-tight tracking-tight text-foreground md:text-5xl">
+              <h1 className="font-heading text-foreground text-4xl leading-tight font-extrabold tracking-tight md:text-5xl">
                 {post.frontMatter.title}
               </h1>
 
               {/* Post Meta Information - minimal */}
               <div
-                className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
+                className="text-muted-foreground mt-4 flex flex-wrap items-center gap-3 text-sm"
                 data-testid="post-metadata"
               >
                 <time data-testid="post-date">{formattedDate}</time>
@@ -304,7 +304,7 @@ export default function PostContent({ post, slug }: PostContentProps) {
                       <Link
                         key={tag}
                         href={`/tags/${encodeURIComponent(tag)}`}
-                        className="text-muted-foreground/70 transition-colors duration-200 hover:text-primary"
+                        className="text-muted-foreground/70 hover:text-primary transition-colors duration-200"
                       >
                         #{tag}
                       </Link>
@@ -333,7 +333,7 @@ export default function PostContent({ post, slug }: PostContentProps) {
 
             {/* Inside TOC - collapsible (desktop only) */}
             {isTableOfContents && isInsideToc && !isMobile && (
-              <div className="mb-8 animate-fade-up">
+              <div className="animate-fade-up mb-8">
                 <Toc isOutside={false} toc={post.tableOfContents} />
               </div>
             )}
@@ -378,7 +378,7 @@ export default function PostContent({ post, slug }: PostContentProps) {
 
       {/* Comments moved to bottom */}
       <div className="comments-bottom" data-testid="comments">
-        <div className="mx-auto mb-8 mt-16 max-w-[728px] px-6">
+        <div className="mx-auto mt-16 mb-8 max-w-[728px] px-6">
           <Disqus
             url={postUrl}
             identifier={slug}

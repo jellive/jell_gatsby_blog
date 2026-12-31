@@ -26,7 +26,7 @@ export interface PostListWithPaginationProps {
  */
 const PaginationFallback = () => (
   <div className="flex items-center justify-center py-8">
-    <div className="h-8 w-32 animate-pulse rounded-md bg-muted"></div>
+    <div className="bg-muted h-8 w-32 animate-pulse rounded-md"></div>
   </div>
 )
 
@@ -130,7 +130,7 @@ const PostListWithPaginationInner = ({
     return (
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
-          <p className="text-lg text-muted-foreground">
+          <p className="text-muted-foreground text-lg">
             아직 작성된 포스트가 없습니다.
           </p>
         </div>
@@ -155,10 +155,10 @@ const PostListWithPaginationInner = ({
       {/* 페이지네이션 */}
       <div className="flex flex-col items-center gap-4">
         {/* 페이지 정보 (데스크탑에서만 표시) */}
-        <div className="hidden text-sm text-muted-foreground sm:block">
+        <div className="text-muted-foreground hidden text-sm sm:block">
           <span>
             {posts.length}개의 포스트 중{' '}
-            <span className="font-medium text-foreground">
+            <span className="text-foreground font-medium">
               {(currentPage - 1) * postsPerPage + 1}-
               {Math.min(currentPage * postsPerPage, posts.length)}
             </span>
@@ -206,7 +206,7 @@ const PostListWithPaginationInner = ({
                         ? 'bg-primary text-primary-foreground shadow-md'
                         : 'hover:bg-accent/80 hover:scale-105',
                       // 모바일에서 더 큰 터치 영역
-                      'min-h-[44px] min-w-[44px] md:min-h-[40px] md:min-w-[40px]'
+                      'min-h-[44px] min-w-[44px] md:min-h-10 md:min-w-10'
                     )}
                     aria-label={`페이지 ${pageNum}로 이동`}
                     aria-current={pageNum === currentPage ? 'page' : undefined}
@@ -238,7 +238,7 @@ const PostListWithPaginationInner = ({
         </Pagination>
 
         {/* 모바일용 간단한 페이지 정보 */}
-        <div className="text-xs text-muted-foreground sm:hidden">
+        <div className="text-muted-foreground text-xs sm:hidden">
           페이지 {currentPage} / {totalPages}
         </div>
       </div>

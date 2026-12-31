@@ -77,11 +77,11 @@ const Header: React.FC<HeaderProps> = ({ siteTitle }) => {
         id="Header"
         role="banner"
         className={cn(
-          'fixed left-0 right-0 top-0 z-50 transition-all duration-200',
+          'fixed top-0 right-0 left-0 z-50 transition-all duration-200',
           isHide ? '-translate-y-full' : 'translate-y-0',
           'border-border/50 bg-background/80 border-b backdrop-blur-lg',
           'px-4 md:px-6',
-          'h-[70px] md:h-[80px]'
+          'h-[70px] md:h-20'
         )}
         aria-label="사이트 헤더 및 주 네비게이션"
       >
@@ -102,7 +102,7 @@ const Header: React.FC<HeaderProps> = ({ siteTitle }) => {
                   crossOrigin="anonymous"
                 />
               </div>
-              <h1 className="break-keep font-heading text-base font-bold leading-5 tracking-tight text-foreground transition-colors duration-200 group-hover:text-primary sm:text-lg sm:leading-7 md:text-xl">
+              <h1 className="font-heading text-foreground group-hover:text-primary text-base leading-5 font-bold tracking-tight break-keep transition-colors duration-200 sm:text-lg sm:leading-7 md:text-xl">
                 {siteTitle}
               </h1>
             </Link>
@@ -181,7 +181,7 @@ const Header: React.FC<HeaderProps> = ({ siteTitle }) => {
                   <TooltipContent>
                     <div className="flex items-center gap-2">
                       <span>빠른 검색</span>
-                      <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
+                      <kbd className="bg-muted text-muted-foreground pointer-events-none inline-flex h-5 items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium opacity-100 select-none">
                         ⌘K
                       </kbd>
                     </div>
@@ -192,7 +192,7 @@ const Header: React.FC<HeaderProps> = ({ siteTitle }) => {
               <li>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 hover:bg-muted">
+                    <div className="hover:bg-muted flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200">
                       <ThemeToggle />
                     </div>
                   </TooltipTrigger>

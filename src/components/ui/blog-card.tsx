@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import type React from 'react'
 import Link from 'next/link'
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome'
 import {
@@ -64,7 +64,7 @@ export function BlogCard({
       <CardWrapper {...cardProps} className="group block">
         <Card
           className={cn(
-            'border-border/50 bg-card/30 backdrop-blur-sm',
+            'border-border/50 bg-card/30 backdrop-blur-xs',
             'hover:bg-card/50 hover:border-border',
             'cursor-pointer transition-all duration-200',
             'group-hover:scale-[1.02] group-hover:shadow-md',
@@ -75,8 +75,8 @@ export function BlogCard({
             <div className="space-y-2">
               <h3
                 className={cn(
-                  'text-lg font-semibold leading-tight text-foreground',
-                  'transition-colors duration-200 group-hover:text-primary',
+                  'text-foreground text-lg leading-tight font-semibold',
+                  'group-hover:text-primary transition-colors duration-200',
                   'line-clamp-2 break-keep'
                 )}
               >
@@ -103,7 +103,7 @@ export function BlogCard({
       <CardWrapper {...cardProps} className="group block">
         <Card
           className={cn(
-            'border-border/50 bg-card/30 backdrop-blur-sm',
+            'border-border/50 bg-card/30 backdrop-blur-xs',
             'hover:bg-card/50 hover:border-border',
             'cursor-pointer transition-all duration-200',
             'group-hover:scale-[1.01] group-hover:shadow-md',
@@ -128,8 +128,8 @@ export function BlogCard({
                 <div className="min-w-0 flex-1">
                   <h3
                     className={cn(
-                      'mb-2 text-base font-semibold leading-tight text-foreground',
-                      'transition-colors duration-200 group-hover:text-primary',
+                      'text-foreground mb-2 text-base leading-tight font-semibold',
+                      'group-hover:text-primary transition-colors duration-200',
                       'line-clamp-2 break-keep'
                     )}
                   >
@@ -149,7 +149,7 @@ export function BlogCard({
               </div>
 
               {showExcerpt && excerpt && (
-                <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
                   {excerpt}
                 </p>
               )}
@@ -165,7 +165,7 @@ export function BlogCard({
       <CardWrapper {...cardProps} className="group block">
         <Card
           className={cn(
-            'border-border/50 bg-card/30 backdrop-blur-sm',
+            'border-border/50 bg-card/30 backdrop-blur-xs',
             'hover:bg-card/50 hover:border-border',
             'cursor-pointer transition-all duration-300',
             'group-hover:scale-[1.02] group-hover:shadow-lg',
@@ -194,8 +194,8 @@ export function BlogCard({
 
               <h3
                 className={cn(
-                  'text-xl font-bold leading-tight text-foreground',
-                  'transition-colors duration-200 group-hover:text-primary',
+                  'text-foreground text-xl leading-tight font-bold',
+                  'group-hover:text-primary transition-colors duration-200',
                   'line-clamp-2 break-keep'
                 )}
               >
@@ -203,7 +203,7 @@ export function BlogCard({
               </h3>
 
               {showExcerpt && excerpt && (
-                <p className="line-clamp-3 leading-relaxed text-muted-foreground">
+                <p className="text-muted-foreground line-clamp-3 leading-relaxed">
                   {excerpt}
                 </p>
               )}
@@ -218,7 +218,7 @@ export function BlogCard({
             </div>
           </CardContent>
 
-          <CardFooter className="px-6 pb-6 pt-0">
+          <CardFooter className="px-6 pt-0 pb-6">
             <Button
               variant="ghost"
               className="group/btn w-full justify-between"
@@ -240,7 +240,7 @@ export function BlogCard({
     <CardWrapper {...cardProps} className="group block">
       <Card
         className={cn(
-          'border-border/50 bg-card/30 backdrop-blur-sm',
+          'border-border/50 bg-card/30 backdrop-blur-xs',
           'hover:bg-card/50 hover:border-border',
           'cursor-pointer transition-all duration-200',
           'group-hover:scale-[1.01] group-hover:shadow-md',
@@ -257,8 +257,8 @@ export function BlogCard({
 
             <h3
               className={cn(
-                'text-lg font-semibold leading-tight text-foreground',
-                'transition-colors duration-200 group-hover:text-primary',
+                'text-foreground text-lg leading-tight font-semibold',
+                'group-hover:text-primary transition-colors duration-200',
                 'line-clamp-2 break-keep'
               )}
             >
@@ -269,7 +269,7 @@ export function BlogCard({
 
         <CardContent className="space-y-3">
           {showExcerpt && excerpt && (
-            <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+            <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed">
               {excerpt}
             </p>
           )}
@@ -285,7 +285,7 @@ export function BlogCard({
               {isExternal && (
                 <Fa
                   icon={faExternalLinkAlt}
-                  className="text-xs text-muted-foreground"
+                  className="text-muted-foreground text-xs"
                 />
               )}
             </div>

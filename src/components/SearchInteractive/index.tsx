@@ -102,14 +102,14 @@ export default function SearchInteractive({
       {/* Search Controls */}
       <Card
         className={cn(
-          'border-border/40 rounded-xl bg-card shadow-sm',
+          'border-border/40 bg-card rounded-xl shadow-xs',
           'transition-shadow duration-200 hover:shadow-md'
         )}
       >
         <CardHeader className="pb-4">
           <div className="flex items-center gap-2">
-            <Fa icon={faSearch} className="text-lg text-primary" />
-            <h2 className="text-lg font-semibold text-foreground">
+            <Fa icon={faSearch} className="text-primary text-lg" />
+            <h2 className="text-foreground text-lg font-semibold">
               Search Posts
             </h2>
             <Badge variant="secondary" className="ml-auto text-xs">
@@ -122,8 +122,8 @@ export default function SearchInteractive({
         <CardContent className="space-y-4">
           {/* Search Input */}
           <div className="relative">
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 transform">
-              <Fa icon={faSearch} className="text-sm text-muted-foreground" />
+            <div className="absolute top-1/2 left-3 -translate-y-1/2 transform">
+              <Fa icon={faSearch} className="text-muted-foreground text-sm" />
             </div>
             <Input
               type="search"
@@ -134,7 +134,7 @@ export default function SearchInteractive({
               autoComplete="off"
               autoFocus={true}
               className={cn(
-                'h-12 rounded-xl border-0 bg-muted pl-10 pr-4',
+                'bg-muted h-12 rounded-xl border-0 pr-4 pl-10',
                 'focus:ring-primary/20 focus:ring-2',
                 'transition-all duration-200'
               )}
@@ -148,7 +148,7 @@ export default function SearchInteractive({
                 variant="ghost"
                 size="sm"
                 onClick={() => setValue('')}
-                className="absolute right-2 top-1/2 h-8 min-h-[44px] w-8 min-w-[44px] -translate-y-1/2 transform p-0"
+                className="absolute top-1/2 right-2 h-8 min-h-[44px] w-8 min-w-[44px] -translate-y-1/2 transform p-0"
               >
                 ×
               </Button>
@@ -160,8 +160,8 @@ export default function SearchInteractive({
           {/* Search Options */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Fa icon={faFilter} className="text-sm text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">
+              <Fa icon={faFilter} className="text-muted-foreground text-sm" />
+              <span className="text-muted-foreground text-sm font-medium">
                 Search in:
               </span>
             </div>
@@ -211,7 +211,7 @@ export default function SearchInteractive({
                 >
                   {searchResults.totalCount > 0 ? 'Found' : 'No results'}
                 </Badge>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-muted-foreground text-sm">
                   {searchResults.totalCount > 0
                     ? `${searchResults.totalCount} result${searchResults.totalCount !== 1 ? 's' : ''} found for "${value}"`
                     : `No results found for "${value}"`}
@@ -289,8 +289,8 @@ export default function SearchInteractive({
                 {searchResults.posts.length > 0 && (
                   <div>
                     <div className="mb-4 flex items-center gap-2">
-                      <Fa icon={faFileText} className="text-sm text-primary" />
-                      <h3 className="text-lg font-semibold text-foreground">
+                      <Fa icon={faFileText} className="text-primary text-sm" />
+                      <h3 className="text-foreground text-lg font-semibold">
                         포스트 ({searchResults.posts.length})
                       </h3>
                     </div>
@@ -304,8 +304,8 @@ export default function SearchInteractive({
                 {searchResults.tags.length > 0 && (
                   <div>
                     <div className="mb-4 flex items-center gap-2">
-                      <Fa icon={faHashtag} className="text-sm text-primary" />
-                      <h3 className="text-lg font-semibold text-foreground">
+                      <Fa icon={faHashtag} className="text-primary text-sm" />
+                      <h3 className="text-foreground text-lg font-semibold">
                         태그 ({searchResults.tags.length})
                       </h3>
                     </div>
@@ -319,7 +319,7 @@ export default function SearchInteractive({
                             className={cn(
                               'border-border/40 bg-card p-4 shadow-none',
                               'cursor-pointer transition-all duration-200',
-                              'hover:border-primary/50 hover:shadow-sm'
+                              'hover:border-primary/50 hover:shadow-xs'
                             )}
                           >
                             <div className="flex items-center justify-between">
@@ -328,7 +328,7 @@ export default function SearchInteractive({
                                   icon={faHashtag}
                                   className="text-primary/70 text-sm"
                                 />
-                                <span className="font-medium text-foreground">
+                                <span className="text-foreground font-medium">
                                   #{tag.name}
                                 </span>
                               </div>
@@ -347,8 +347,8 @@ export default function SearchInteractive({
                 {searchResults.categories.length > 0 && (
                   <div>
                     <div className="mb-4 flex items-center gap-2">
-                      <Fa icon={faFolder} className="text-sm text-primary" />
-                      <h3 className="text-lg font-semibold text-foreground">
+                      <Fa icon={faFolder} className="text-primary text-sm" />
+                      <h3 className="text-foreground text-lg font-semibold">
                         카테고리 ({searchResults.categories.length})
                       </h3>
                     </div>
@@ -362,7 +362,7 @@ export default function SearchInteractive({
                             className={cn(
                               'border-border/40 bg-card p-4 shadow-none',
                               'cursor-pointer transition-all duration-200',
-                              'hover:border-primary/50 hover:shadow-sm'
+                              'hover:border-primary/50 hover:shadow-xs'
                             )}
                           >
                             <div className="flex items-center justify-between">
@@ -371,7 +371,7 @@ export default function SearchInteractive({
                                   icon={faFolder}
                                   className="text-primary/70 text-sm"
                                 />
-                                <span className="font-medium text-foreground">
+                                <span className="text-foreground font-medium">
                                   {category.name}
                                 </span>
                               </div>
@@ -394,9 +394,9 @@ export default function SearchInteractive({
                   >
                     <Fa
                       icon={faSearch}
-                      className="mb-4 text-4xl text-muted-foreground"
+                      className="text-muted-foreground mb-4 text-4xl"
                     />
-                    <h3 className="mb-2 text-lg font-semibold text-foreground">
+                    <h3 className="text-foreground mb-2 text-lg font-semibold">
                       검색 결과가 없습니다
                     </h3>
                     <p className="text-muted-foreground">
@@ -415,9 +415,9 @@ export default function SearchInteractive({
                 <div className="py-12 text-center">
                   <Fa
                     icon={faFileText}
-                    className="mb-4 text-4xl text-muted-foreground"
+                    className="text-muted-foreground mb-4 text-4xl"
                   />
-                  <h3 className="mb-2 text-lg font-semibold text-foreground">
+                  <h3 className="text-foreground mb-2 text-lg font-semibold">
                     포스트 검색 결과가 없습니다
                   </h3>
                   <p className="text-muted-foreground">
@@ -440,7 +440,7 @@ export default function SearchInteractive({
                         className={cn(
                           'border-border/40 bg-card p-6 shadow-none',
                           'cursor-pointer transition-all duration-200',
-                          'hover:border-primary/50 hover:shadow-sm'
+                          'hover:border-primary/50 hover:shadow-xs'
                         )}
                       >
                         <div className="mb-3 flex items-center justify-between">
@@ -449,13 +449,13 @@ export default function SearchInteractive({
                               icon={faHashtag}
                               className="text-primary/70 text-lg"
                             />
-                            <span className="font-semibold text-foreground">
+                            <span className="text-foreground font-semibold">
                               #{tag.name}
                             </span>
                           </div>
                           <Badge variant="secondary">{tag.count} posts</Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-muted-foreground text-sm">
                           이 태그가 포함된 포스트들을 확인해보세요
                         </p>
                       </Card>
@@ -466,9 +466,9 @@ export default function SearchInteractive({
                 <div className="py-12 text-center">
                   <Fa
                     icon={faHashtag}
-                    className="mb-4 text-4xl text-muted-foreground"
+                    className="text-muted-foreground mb-4 text-4xl"
                   />
-                  <h3 className="mb-2 text-lg font-semibold text-foreground">
+                  <h3 className="text-foreground mb-2 text-lg font-semibold">
                     태그 검색 결과가 없습니다
                   </h3>
                   <p className="text-muted-foreground">
@@ -491,7 +491,7 @@ export default function SearchInteractive({
                         className={cn(
                           'border-border/40 bg-card p-6 shadow-none',
                           'cursor-pointer transition-all duration-200',
-                          'hover:border-primary/50 hover:shadow-sm'
+                          'hover:border-primary/50 hover:shadow-xs'
                         )}
                       >
                         <div className="mb-3 flex items-center justify-between">
@@ -500,7 +500,7 @@ export default function SearchInteractive({
                               icon={faFolder}
                               className="text-primary/70 text-lg"
                             />
-                            <span className="font-semibold text-foreground">
+                            <span className="text-foreground font-semibold">
                               {category.name}
                             </span>
                           </div>
@@ -508,7 +508,7 @@ export default function SearchInteractive({
                             {category.count} posts
                           </Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-muted-foreground text-sm">
                           이 카테고리의 모든 포스트들을 확인해보세요
                         </p>
                       </Card>
@@ -519,9 +519,9 @@ export default function SearchInteractive({
                 <div className="py-12 text-center">
                   <Fa
                     icon={faFolder}
-                    className="mb-4 text-4xl text-muted-foreground"
+                    className="text-muted-foreground mb-4 text-4xl"
                   />
-                  <h3 className="mb-2 text-lg font-semibold text-foreground">
+                  <h3 className="text-foreground mb-2 text-lg font-semibold">
                     카테고리 검색 결과가 없습니다
                   </h3>
                   <p className="text-muted-foreground">

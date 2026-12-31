@@ -45,7 +45,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      className="bg-background/80 fixed bottom-0 left-0 right-0 z-50 border-t border-border backdrop-blur-md lg:hidden"
+      className="bg-background/80 border-border fixed right-0 bottom-0 left-0 z-50 border-t backdrop-blur-md lg:hidden"
       role="navigation"
       aria-label="모바일 하단 네비게이션"
     >

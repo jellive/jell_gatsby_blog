@@ -28,7 +28,7 @@ export default function ProjectsPage() {
     <div className="py-content">
       {/* Page header */}
       <div className="mb-10">
-        <h1 className="mb-2 text-3xl font-bold tracking-tight text-foreground">
+        <h1 className="text-foreground mb-2 text-3xl font-bold tracking-tight">
           Projects
         </h1>
         <p className="text-muted-foreground">
@@ -38,7 +38,7 @@ export default function ProjectsPage() {
 
       {/* Active projects */}
       <section className="mb-12">
-        <h2 className="mb-5 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+        <h2 className="text-muted-foreground mb-5 text-sm font-semibold tracking-widest uppercase">
           운영 중 / 개발 중 — {activeProjects.length}개
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -51,7 +51,7 @@ export default function ProjectsPage() {
       {/* Archived projects (only shown if any exist) */}
       {archivedProjects.length > 0 && (
         <section>
-          <h2 className="mb-5 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          <h2 className="text-muted-foreground mb-5 text-sm font-semibold tracking-widest uppercase">
             아카이브 — {archivedProjects.length}개
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

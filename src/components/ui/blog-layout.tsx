@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import type React from 'react'
 import { cn } from '@/lib/utils'
 
 interface BlogLayoutProps {
@@ -99,7 +99,7 @@ export function BlogContainer({
 
         // Responsive typography
         'text-base sm:text-lg',
-        'font-normal text-foreground',
+        'text-foreground font-normal',
 
         className
       )}

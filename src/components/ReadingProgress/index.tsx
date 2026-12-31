@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import type React from 'react'
+import { useState, useEffect } from 'react'
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome'
 import { faBook, faEye } from '@fortawesome/free-solid-svg-icons'
 import { Progress } from '@/components/ui/progress'
@@ -94,10 +95,10 @@ const ReadingProgress: React.FC<ReadingProgressProps> = ({
   return (
     <Card
       className={cn(
-        'fixed left-0 right-0 z-[1000]', // High z-index, just below header (1001)
+        'fixed right-0 left-0 z-1000', // High z-index, just below header (1001)
         isHeaderVisible ? 'top-[70px]' : 'top-0', // Dynamic top position based on header visibility
-        'border-border/50 bg-card/95 border-0 border-b backdrop-blur-sm',
-        'shadow-sm transition-all duration-300 ease-in-out',
+        'border-border/50 bg-card/95 border-0 border-b backdrop-blur-xs',
+        'shadow-xs transition-all duration-300 ease-in-out',
         'rounded-none',
         isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0',
         className
@@ -110,7 +111,7 @@ const ReadingProgress: React.FC<ReadingProgressProps> = ({
             value={progress}
             className={cn(
               'bg-secondary/50 h-2',
-              '[&>div]:to-primary/80 [&>div]:bg-gradient-to-r [&>div]:from-primary',
+              '[&>div]:to-primary/80 [&>div]:from-primary [&>div]:bg-linear-to-r',
               '[&>div]:transition-all [&>div]:duration-200'
             )}
             aria-label={`읽기 진행률 ${Math.round(progress)}%`}

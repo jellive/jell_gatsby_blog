@@ -68,14 +68,14 @@ const Bio = () => {
     >
       {/* Name - prominent */}
       {name && (
-        <h2 className="font-heading text-lg font-bold tracking-tight text-foreground">
+        <h2 className="font-heading text-foreground text-lg font-bold tracking-tight">
           {name}
         </h2>
       )}
 
       {/* Comment */}
       {comment && (
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
           {comment}
         </p>
       )}
@@ -86,9 +86,9 @@ const Bio = () => {
           <div className="border-border/30 flex items-center gap-3 border-b py-2.5">
             <Fa
               icon={faAddressCard}
-              className="w-4 text-xs text-muted-foreground"
+              className="text-muted-foreground w-4 text-xs"
             />
-            <span className="text-sm text-foreground">{company}</span>
+            <span className="text-foreground text-sm">{company}</span>
           </div>
         )}
 
@@ -96,18 +96,18 @@ const Bio = () => {
           <div className="border-border/30 flex items-center gap-3 border-b py-2.5">
             <Fa
               icon={faMapMarkerAlt}
-              className="w-4 text-xs text-muted-foreground"
+              className="text-muted-foreground w-4 text-xs"
             />
-            <span className="text-sm text-foreground">{location}</span>
+            <span className="text-foreground text-sm">{location}</span>
           </div>
         )}
 
         {email && (
           <div className="border-border/30 flex items-center gap-3 border-b py-2.5">
-            <Fa icon={faAt} className="w-4 text-xs text-muted-foreground" />
+            <Fa icon={faAt} className="text-muted-foreground w-4 text-xs" />
             <a
               href={`mailto:${email}`}
-              className="truncate text-sm text-foreground transition-colors duration-200 hover:text-primary"
+              className="text-foreground hover:text-primary truncate text-sm transition-colors duration-200"
             >
               {email}
             </a>
@@ -116,12 +116,12 @@ const Bio = () => {
 
         {website && (
           <div className="flex items-center gap-3 py-2.5">
-            <Fa icon={faLink} className="w-4 text-xs text-muted-foreground" />
+            <Fa icon={faLink} className="text-muted-foreground w-4 text-xs" />
             <a
               href={website}
               target="_blank"
               rel="noopener noreferrer"
-              className="truncate text-sm text-foreground transition-colors duration-200 hover:text-primary"
+              className="text-foreground hover:text-primary truncate text-sm transition-colors duration-200"
             >
               {website}
             </a>
@@ -138,7 +138,7 @@ const Bio = () => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="RSS 피드 구독"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-200"
           >
             <Fa icon={faRss} className="text-sm" />
           </a>
@@ -151,7 +151,7 @@ const Bio = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={link.label}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-200"
             >
               <Fa icon={link.icon} className="text-sm" />
             </a>

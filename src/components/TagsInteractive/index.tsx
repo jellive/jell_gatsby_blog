@@ -89,23 +89,23 @@ export default function TagsInteractive({ tagGroups }: TagsInteractiveProps) {
       return (
         <Card
           className={cn(
-            'border-border/50 bg-card/50 backdrop-blur-sm',
-            'transition-all duration-300 hover:border-border'
+            'border-border/50 bg-card/50 backdrop-blur-xs',
+            'hover:border-border transition-all duration-300'
           )}
         >
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
-              <Fa icon={faInfo} className="text-lg text-primary" />
-              <h2 className="text-lg font-semibold text-foreground">
+              <Fa icon={faInfo} className="text-primary text-lg" />
+              <h2 className="text-foreground text-lg font-semibold">
                 태그로 포스트 찾기
               </h2>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-muted-foreground text-sm leading-relaxed">
               위의 태그를 클릭하면 해당 태그가 포함된 포스트들을 볼 수 있습니다.
             </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-muted-foreground text-sm leading-relaxed">
               태그 크기는 포스트 개수에 따라 달라집니다.
             </p>
           </CardContent>
@@ -172,14 +172,14 @@ export default function TagsInteractive({ tagGroups }: TagsInteractiveProps) {
       {/* Tags Cloud */}
       <Card
         className={cn(
-          'border-border/40 rounded-xl bg-card shadow-sm',
+          'border-border/40 bg-card rounded-xl shadow-xs',
           'transition-shadow duration-200 hover:shadow-md'
         )}
       >
         <CardHeader className="pb-4">
           <div className="flex items-center gap-2">
-            <Fa icon={faTags} className="text-lg text-primary" />
-            <h1 className="text-xl font-bold text-foreground">All Tags</h1>
+            <Fa icon={faTags} className="text-primary text-lg" />
+            <h1 className="text-foreground text-xl font-bold">All Tags</h1>
             <Badge variant="secondary" className="ml-auto text-xs">
               {validTags.length} tags
             </Badge>
@@ -198,7 +198,7 @@ export default function TagsInteractive({ tagGroups }: TagsInteractiveProps) {
             {tagElements.length > 0 ? (
               tagElements
             ) : (
-              <div className="text-sm italic text-muted-foreground">
+              <div className="text-muted-foreground text-sm italic">
                 No tags available
               </div>
             )}
@@ -208,7 +208,7 @@ export default function TagsInteractive({ tagGroups }: TagsInteractiveProps) {
           <div
             className={cn(
               'flex items-center justify-between rounded-md p-3 text-xs',
-              'bg-secondary/30 border-border/30 border text-muted-foreground'
+              'bg-secondary/30 border-border/30 text-muted-foreground border'
             )}
           >
             <div className="flex items-center gap-4">

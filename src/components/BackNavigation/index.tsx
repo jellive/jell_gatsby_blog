@@ -46,7 +46,7 @@ export default function BackNavigation({
     <nav
       className={cn(
         'back-navigation sticky top-0 z-40',
-        'bg-background/95 supports-[backdrop-filter]:bg-background/60 backdrop-blur',
+        'bg-background/95 supports-backdrop-filter:bg-background/60 backdrop-blur-sm',
         'border-border/40 border-b',
         'px-4 py-3 max-md:px-3 max-md:py-2'
       )}
@@ -66,7 +66,7 @@ export default function BackNavigation({
           size="sm"
           onClick={handleBack}
           className={cn(
-            'back-button gap-2 text-muted-foreground hover:text-foreground',
+            'back-button text-muted-foreground hover:text-foreground gap-2',
             'hover:bg-accent/50 transition-all duration-200',
             'max-md:self-start',
             // Ensure minimum touch target size of 44x44px
@@ -139,7 +139,7 @@ export default function BackNavigation({
               </span>
               <span
                 className={cn(
-                  'breadcrumb-item current font-medium text-foreground',
+                  'breadcrumb-item current text-foreground font-medium',
                   'max-md:max-w-[150px] max-md:truncate'
                 )}
                 aria-current="page"

@@ -66,14 +66,14 @@ export default async function TagPage({ params }: TagPageProps) {
 
   return (
     <main className="min-h-screen">
-      <div className="mx-auto max-w-container px-content py-content">
+      <div className="max-w-container px-content py-content mx-auto">
         {/* 태그 헤더 */}
         <div className="mb-8 text-center">
-          <h1 className="mb-2 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+          <h1 className="text-foreground mb-2 text-3xl font-bold tracking-tight md:text-4xl">
             <span className="text-primary">#</span>
             {decodedTag}
           </h1>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-muted-foreground text-lg">
             {posts.length}개의 포스트
           </p>
         </div>
