@@ -62,6 +62,21 @@ describe('layOutPostHtml', () => {
     expect(body.querySelector('img')).not.toHaveAttribute('width')
   })
 
+  it('링크 안에 든 그림은 원래 링크로 가고, 크게 보기에서 빠진다', () => {
+    const html = layOutPostHtml(
+      '<p><a href="/a">글</a><a href="/주소"><img src="/images/a/images/1.png" alt="그림"></a><img src="/images/a/images/2.png" alt="산"></p>',
+      sizes
+    )
+    // 링크 안에 링크가 있으면 브라우저가 바깥 링크를 끊는다
+    const body = parse(html)
+    const [linked, plain] = body.querySelectorAll('img')
+    expect(linked?.closest('a')).toHaveAttribute('href', '/주소')
+    expect(linked?.closest('.zoom')).toBeNull()
+    expect(linked).toHaveAttribute('width', '1200')
+    expect(body.querySelectorAll('a')).toHaveLength(3)
+    expect(plain?.closest('a')).toHaveClass('zoom')
+  })
+
   it.each([
     [1, 2],
     [2, 2],
