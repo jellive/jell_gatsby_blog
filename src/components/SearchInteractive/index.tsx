@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { PostLedger } from '@/components/Ledger'
@@ -29,6 +29,7 @@ export default function SearchInteractive({
   // 본문은 '제목과 본문'을 고른 사람만 받는다
   const [bodies, setBodies] = useState<Map<string, string>>()
   const [loadFailed, setLoadFailed] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
 
   const searchBody = () => {
     setInBody(true)
@@ -46,6 +47,13 @@ export default function SearchInteractive({
       })
   }
 
+  const followAddress = (query: string, inBody: boolean) => {
+    setQuery(query)
+    if (inBody) searchBody()
+    else setInBody(false)
+  }
+
+  const isLoading = inBody && !bodies && !loadFailed
   const wanted = query.trim().toLowerCase()
   const has = (text: string) => text.toLowerCase().includes(wanted)
   const found = {
@@ -68,7 +76,7 @@ export default function SearchInteractive({
   return (
     <>
       <Suspense>
-        <QueryFromAddress onChange={setQuery} />
+        <SearchFromAddress onChange={followAddress} />
       </Suspense>
 
       <div className="tabs" role="group" aria-label="찾을 것">
@@ -89,6 +97,7 @@ export default function SearchInteractive({
           <h1>찾기</h1>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <input
+              ref={input}
               type="search"
               name="search"
               aria-label="글 찾기"
@@ -123,7 +132,7 @@ export default function SearchInteractive({
             {wanted
               ? `"${query.trim()}" 검색 결과 ${counts.all}개`
               : `모든 글 ${entries.length}편`}
-            {inBody && !bodies && !loadFailed && '. 본문을 불러오는 중입니다.'}
+            {isLoading && '. 본문을 불러오는 중입니다.'}
             {inBody &&
               loadFailed &&
               '. 본문을 불러오지 못해 제목만 찾았습니다.'}
@@ -140,7 +149,7 @@ export default function SearchInteractive({
           {shows('categories') && (
             <NameList title="카테고리" names={found.categories} />
           )}
-          {counts[kind] === 0 && (
+          {counts[kind] === 0 && !isLoading && (
             <div className="sheet-head" data-testid="no-search-results">
               <h2>
                 {kind === 'all' ? '' : `${KIND_NAMES[kind]} `}검색 결과가
@@ -149,7 +158,11 @@ export default function SearchInteractive({
               <p>다른 키워드로 검색해보세요.</p>
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={() => {
+                  setQuery('')
+                  // 이 단추는 곧 사라진다
+                  input.current?.focus()
+                }}
                 className="stamp mt-3"
               >
                 검색어 지우기
@@ -162,12 +175,22 @@ export default function SearchInteractive({
   )
 }
 
-/** ⌘K 에서 넘어온 `/search?q=검색어` 를 읽는다 */
-function QueryFromAddress({ onChange }: { onChange: (query: string) => void }) {
-  const query = useSearchParams().get('q')
+/** 주소의 `?q=검색어&in=body` 가 바뀌면 알린다. `in=body` 는 본문까지 찾는다는 뜻이다 */
+function SearchFromAddress({
+  onChange,
+}: {
+  onChange: (query: string, inBody: boolean) => void
+}) {
+  const address = useSearchParams().toString()
+  // 검색어 없이 연 화면에서는 알리지 않는다. 그 사이에 적은 말을 지우게 된다
+  const known = useRef('')
+
   useEffect(() => {
-    if (query) onChange(query)
-  }, [query, onChange])
+    if (address === known.current) return
+    known.current = address
+    const params = new URLSearchParams(address)
+    onChange(params.get('q') ?? '', params.get('in') === 'body')
+  }, [address, onChange])
   return null
 }
 

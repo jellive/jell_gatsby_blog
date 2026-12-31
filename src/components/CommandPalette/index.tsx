@@ -113,9 +113,10 @@ export default function CommandPalette({
               )}
 
               {isReady && isSearching && found.length === 0 && (
-                <Command.Empty className="px-4 py-3">
+                // Command.Empty 는 아래 '더 찾기' 도 결과로 세어 나오지 않는다
+                <p className="px-4 py-3">
                   &quot;{query}&quot;에 대한 검색 결과가 없습니다
-                </Command.Empty>
+                </p>
               )}
 
               {found.length > 0 && (
@@ -135,7 +136,10 @@ export default function CommandPalette({
                   <Command.Item
                     value="search-page"
                     onSelect={() =>
-                      go(`/search?q=${encodeURIComponent(query)}`, query)
+                      go(
+                        `/search?q=${encodeURIComponent(query)}&in=body`,
+                        query
+                      )
                     }
                   >
                     찾기 화면에서 &quot;{query}&quot; 보기
