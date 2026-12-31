@@ -227,4 +227,19 @@ test.describe('Blog Navigation on a phone', () => {
     await page.touchscreen.tap((date?.x ?? 0) + 5, (date?.y ?? 0) + 5)
     await expect(pageHeading(page)).toHaveText(blank?.title ?? '')
   })
+
+  test('what is left keeps its column even when nothing was spent', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+    const leftEdge = async (post: (typeof devPosts)[number] | undefined) => {
+      const row = visiblePosts(page).filter({ hasText: post?.title ?? '' })
+      const box = await row.getByTestId('post-left').boundingBox()
+      return box?.x
+    }
+    const both = newestFirst.find(post => post.spent && post.left)
+    const onlyLeft = newestFirst.find(post => !post.spent && post.left)
+    expect(await leftEdge(both)).toBeGreaterThan(195)
+    expect(await leftEdge(onlyLeft)).toBe(await leftEdge(both))
+  })
 })

@@ -610,6 +610,11 @@
       display: none;
     }
 
+    /* 앞의 '쓴 것' 칸이 비어 없어져도 제자리에 둔다 */
+    .ledger .left {
+      grid-column: 3;
+    }
+
     /* 손가락으로는 줄 어디를 눌러도 글이 열린다 */
     .ledger .title::after {
       content: '';
