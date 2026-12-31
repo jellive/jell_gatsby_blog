@@ -108,7 +108,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="min-h-screen bg-background font-sans text-foreground antialiased transition-colors duration-300"
+        className="bg-background text-foreground min-h-screen font-sans antialiased transition-colors duration-300"
         style={{
           backgroundColor: 'var(--background, #f7f5f0)',
           color: 'var(--foreground, #1a1815)',

@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome'
@@ -89,8 +90,8 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   return mobileOnly(
     <nav
       className={cn(
-        'fixed bottom-0 left-0 right-0 z-50 md:hidden',
-        'bg-background/95 supports-[backdrop-filter]:bg-background/80 backdrop-blur-md',
+        'fixed right-0 bottom-0 left-0 z-50 md:hidden',
+        'bg-background/95 supports-backdrop-filter:bg-background/80 backdrop-blur-md',
         'border-border/40 border-t',
         'safe-bottom', // Handle iOS safe area
         'transform transition-transform duration-300 ease-in-out',
@@ -114,7 +115,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               'min-h-[56px] min-w-[56px]', // Enhanced touch target
               isActive('/') && [
                 'bg-primary/10 text-primary',
-                'border-primary/20 border shadow-sm',
+                'border-primary/20 border shadow-xs',
               ]
             )}
           >
@@ -151,7 +152,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               'min-h-[56px] min-w-[56px]', // Enhanced touch target
               isActive('/tags') && [
                 'bg-primary/10 text-primary',
-                'border-primary/20 border shadow-sm',
+                'border-primary/20 border shadow-xs',
               ]
             )}
           >
@@ -188,7 +189,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               'min-h-[56px] min-w-[56px]', // Enhanced touch target
               isActive('/search') && [
                 'bg-primary/10 text-primary',
-                'border-primary/20 border shadow-sm',
+                'border-primary/20 border shadow-xs',
               ]
             )}
           >
@@ -224,7 +225,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 'h-16 w-16 rounded-xl transition-all duration-200',
                 'hover:bg-accent/50 active:scale-95',
                 'min-h-[56px] min-w-[56px]', // Enhanced touch target
-                'duration-200 animate-in fade-in slide-in-from-bottom-2'
+                'animate-in fade-in slide-in-from-bottom-2 duration-200'
               )}
               aria-label="페이지 맨 위로 이동"
             >
@@ -237,7 +238,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 )}
                 aria-hidden="true"
               />
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-muted-foreground text-xs font-medium">
                 맨위로
               </span>
             </Button>

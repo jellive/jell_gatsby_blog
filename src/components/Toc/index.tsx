@@ -226,20 +226,20 @@ const Toc = (props: TocProps) => {
         'toc-container font-sans transition-all duration-300',
         isOutside
           ? cn(
-              'fixed right-8 top-24 z-40 w-[280px]',
-              'border-border/30 rounded-xl border bg-card shadow-sm',
+              'fixed top-24 right-8 z-40 w-[280px]',
+              'border-border/30 bg-card rounded-xl border shadow-xs',
               'max-h-[calc(100vh-8rem)] overflow-hidden',
               'hidden xl:block'
             )
-          : cn('border-border/30 rounded-xl border bg-card', 'max-w-full')
+          : cn('border-border/30 bg-card rounded-xl border', 'max-w-full')
       )}
       data-testid={isOutside ? 'toc-outside' : 'toc-inside'}
     >
       {isOutside && (
-        <CardHeader className="pb-3 pt-4">
+        <CardHeader className="pt-4 pb-3">
           <div className="flex items-center gap-2">
-            <Fa icon={faListUl} className="text-sm text-primary" />
-            <span className="font-heading text-sm font-semibold text-foreground">
+            <Fa icon={faListUl} className="text-primary text-sm" />
+            <span className="font-heading text-foreground text-sm font-semibold">
               Table of Contents
             </span>
           </div>
@@ -251,7 +251,7 @@ const Toc = (props: TocProps) => {
         className={cn(
           'p-3',
           isOutside &&
-            'scrollbar-thin max-h-[calc(100vh-12rem)] overflow-y-auto',
+            'max-h-[calc(100vh-12rem)] scrollbar-thin overflow-y-auto',
           '[&::-webkit-scrollbar]:w-1',
           '[&::-webkit-scrollbar-track]:bg-transparent',
           '[&::-webkit-scrollbar-thumb]:bg-border',
@@ -267,9 +267,9 @@ const Toc = (props: TocProps) => {
             '[&_li]:leading-relaxed',
             '[&_p]:mb-0',
             '[&_a]:block [&_a]:rounded-md [&_a]:px-2.5 [&_a]:py-1.5',
-            '[&_a]:text-xs [&_a]:text-muted-foreground [&_a]:no-underline [&_a]:transition-all [&_a]:duration-200',
-            '[&_a]:hover:bg-muted [&_a]:hover:text-foreground',
-            '[&_a.toc-active]:border-l-2 [&_a.toc-active]:border-primary [&_a.toc-active]:text-primary',
+            '[&_a]:text-muted-foreground [&_a]:text-xs [&_a]:no-underline [&_a]:transition-all [&_a]:duration-200',
+            'hover:[&_a]:bg-muted hover:[&_a]:text-foreground',
+            '[&_a.toc-active]:border-primary [&_a.toc-active]:text-primary [&_a.toc-active]:border-l-2',
             '[&_a]:max-w-full [&_a]:truncate',
             '[&_img]:hidden'
           )}

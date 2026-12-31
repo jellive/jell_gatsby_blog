@@ -71,15 +71,15 @@ export default function SocialShare({
     <Card
       className={cn(
         'social-share-card',
-        'border-border/50 bg-card/50 backdrop-blur-sm',
-        'transition-all duration-300 hover:border-border'
+        'border-border/50 bg-card/50 backdrop-blur-xs',
+        'hover:border-border transition-all duration-300'
       )}
       data-testid="social-share"
     >
       <CardHeader className="pb-4">
         <div className="flex items-center gap-2">
-          <Fa icon={faShare} className="text-lg text-primary" />
-          <h4 className="text-lg font-semibold text-foreground">
+          <Fa icon={faShare} className="text-primary text-lg" />
+          <h4 className="text-foreground text-lg font-semibold">
             Share this post
           </h4>
           <div className="ml-auto flex items-center gap-2">
@@ -93,7 +93,7 @@ export default function SocialShare({
       <CardContent className="space-y-4">
         {/* URL Copy Section */}
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <Fa icon={faLink} className="text-xs" />
             <span className="font-medium">Copy link</span>
           </div>
@@ -102,7 +102,7 @@ export default function SocialShare({
             <div
               className={cn(
                 'bg-secondary/50 flex-1 rounded-md px-3 py-2 text-sm',
-                'border-border/30 truncate border text-muted-foreground'
+                'border-border/30 text-muted-foreground truncate border'
               )}
             >
               {shareUrl}
@@ -112,7 +112,7 @@ export default function SocialShare({
               size="sm"
               onClick={copyToClipboard}
               className={cn(
-                'min-w-[80px] transition-all duration-200',
+                'min-w-20 transition-all duration-200',
                 copiedUrl && 'bg-green-500 text-white hover:bg-green-600'
               )}
             >
@@ -132,7 +132,7 @@ export default function SocialShare({
 
         {/* Social Share Buttons */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <Fa icon={faShare} className="text-xs" />
             <span className="font-medium">Share on social media</span>
           </div>
@@ -178,7 +178,7 @@ export default function SocialShare({
         <div
           className={cn(
             'bg-secondary/30 border-border/30 rounded-md border p-3',
-            'text-xs text-muted-foreground'
+            'text-muted-foreground text-xs'
           )}
         >
           <div className="mb-1 font-medium">{shareTitle}</div>

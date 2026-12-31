@@ -86,14 +86,14 @@ export function SeriesNavigation({
     return (
       <Card
         className={cn(
-          'border-border/50 bg-card/30 backdrop-blur-sm',
+          'border-border/50 bg-card/30 backdrop-blur-xs',
           className
         )}
       >
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Fa icon={faBookOpen} className="text-sm text-primary" />
+              <Fa icon={faBookOpen} className="text-primary text-sm" />
               <span className="text-sm font-medium">{seriesTitle}</span>
               <Badge variant="secondary" className="text-xs">
                 {currentIndex + 1}/{posts.length}
@@ -123,7 +123,7 @@ export function SeriesNavigation({
             <div className="mt-3">
               <div className="bg-secondary/30 h-1.5 w-full rounded-full">
                 <div
-                  className="h-1.5 rounded-full bg-primary transition-all duration-300"
+                  className="bg-primary h-1.5 rounded-full transition-all duration-300"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -138,21 +138,21 @@ export function SeriesNavigation({
   return (
     <Card
       className={cn(
-        'border-border/50 bg-card/30 backdrop-blur-sm',
-        'transition-all duration-300 hover:border-border',
+        'border-border/50 bg-card/30 backdrop-blur-xs',
+        'hover:border-border transition-all duration-300',
         className
       )}
     >
       <CardHeader className="pb-4">
         <div className="flex items-center gap-3">
           <div className="bg-primary/10 rounded-full p-2">
-            <Fa icon={faBookOpen} className="text-lg text-primary" />
+            <Fa icon={faBookOpen} className="text-primary text-lg" />
           </div>
           <div className="flex-1">
-            <h3 className="mb-1 text-lg font-bold text-foreground">
+            <h3 className="text-foreground mb-1 text-lg font-bold">
               {seriesTitle}
             </h3>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="text-muted-foreground flex items-center gap-2 text-sm">
               <Fa icon={faList} className="text-xs" />
               <span>총 {posts.length}편의 시리즈</span>
               {showProgress && (
@@ -169,7 +169,7 @@ export function SeriesNavigation({
           <div className="mt-4">
             <div className="bg-secondary/30 h-2 w-full rounded-full">
               <div
-                className="h-2 rounded-full bg-primary transition-all duration-500 ease-out"
+                className="bg-primary h-2 rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -180,8 +180,8 @@ export function SeriesNavigation({
       <CardContent className="space-y-4">
         {/* Series Posts List */}
         <div className="space-y-2">
-          <h4 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Fa icon={faMapMarkerAlt} className="text-xs text-primary" />
+          <h4 className="text-foreground flex items-center gap-2 text-sm font-semibold">
+            <Fa icon={faMapMarkerAlt} className="text-primary text-xs" />
             시리즈 목록
           </h4>
 
@@ -208,13 +208,13 @@ export function SeriesNavigation({
                 </div>
 
                 {post.slug === currentPostSlug ? (
-                  <span className="line-clamp-1 text-sm font-medium text-foreground">
+                  <span className="text-foreground line-clamp-1 text-sm font-medium">
                     {post.title}
                   </span>
                 ) : (
                   <Link
                     href={`/posts/${post.slug}`}
-                    className="line-clamp-1 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                    className="text-muted-foreground hover:text-foreground line-clamp-1 text-sm transition-colors duration-200"
                   >
                     {post.title}
                   </Link>
@@ -242,7 +242,7 @@ export function SeriesNavigation({
               >
                 <Fa icon={faChevronLeft} className="text-sm" />
                 <div className="min-w-0 text-left">
-                  <div className="text-xs text-muted-foreground">이전 글</div>
+                  <div className="text-muted-foreground text-xs">이전 글</div>
                   <div className="truncate text-sm font-medium">
                     {prevPost.title}
                   </div>
@@ -260,7 +260,7 @@ export function SeriesNavigation({
                 className="h-auto w-full justify-end gap-2 p-3"
               >
                 <div className="min-w-0 text-right">
-                  <div className="text-xs text-muted-foreground">다음 글</div>
+                  <div className="text-muted-foreground text-xs">다음 글</div>
                   <div className="truncate text-sm font-medium">
                     {nextPost.title}
                   </div>

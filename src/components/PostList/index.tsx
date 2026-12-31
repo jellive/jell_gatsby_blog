@@ -84,10 +84,10 @@ const PostList = (props: PostListProps) => {
         key={slug}
         className={cn(
           'group cursor-pointer',
-          'border-border/40 rounded-xl border bg-card',
+          'border-border/40 bg-card rounded-xl border',
           'p-5 sm:p-6',
           'transition-shadow duration-200',
-          'shadow-none hover:shadow-sm'
+          'shadow-none hover:shadow-xs'
         )}
         data-testid="post-item"
       >
@@ -101,7 +101,7 @@ const PostList = (props: PostListProps) => {
               {/* Title - larger, tighter tracking */}
               <h2
                 className={cn(
-                  'mb-3 font-heading text-xl font-bold leading-tight tracking-tight',
+                  'font-heading mb-3 text-xl leading-tight font-bold tracking-tight',
                   'md:text-2xl',
                   'text-foreground transition-colors duration-200',
                   'group-hover:text-primary',
@@ -115,7 +115,7 @@ const PostList = (props: PostListProps) => {
               {shouldShowExcerpt && (
                 <p
                   className={cn(
-                    'mb-4 text-sm leading-relaxed text-muted-foreground',
+                    'text-muted-foreground mb-4 text-sm leading-relaxed',
                     'line-clamp-2'
                   )}
                   data-testid="post-excerpt"
@@ -125,7 +125,7 @@ const PostList = (props: PostListProps) => {
               )}
 
               {/* Metadata */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 <time data-testid="post-date">{formattedDate}</time>
                 {validTags.length > 0 && (
                   <div
@@ -135,7 +135,7 @@ const PostList = (props: PostListProps) => {
                     {validTags.map((tag: string) => (
                       <span
                         key={`${slug}-${tag}`}
-                        className="text-muted-foreground/70 cursor-pointer transition-colors duration-200 hover:text-primary"
+                        className="text-muted-foreground/70 hover:text-primary cursor-pointer transition-colors duration-200"
                         onClick={e => handleTagClick(e, tag)}
                       >
                         #{tag}
@@ -147,7 +147,7 @@ const PostList = (props: PostListProps) => {
             </div>
 
             {/* Hover arrow indicator */}
-            <span className="text-muted-foreground/0 mt-1 hidden flex-shrink-0 transition-all duration-200 group-hover:text-muted-foreground sm:block">
+            <span className="text-muted-foreground/0 group-hover:text-muted-foreground mt-1 hidden shrink-0 transition-all duration-200 sm:block">
               &rarr;
             </span>
           </div>
@@ -159,7 +159,7 @@ const PostList = (props: PostListProps) => {
   return (
     <div className="w-full" data-testid="post-list">
       <div className="mx-auto max-w-4xl">
-        <div className="grid animate-slide-up gap-4 sm:gap-5 md:gap-6">
+        <div className="animate-slide-up grid gap-4 sm:gap-5 md:gap-6">
           {mapPost}
         </div>
       </div>

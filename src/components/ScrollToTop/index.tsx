@@ -29,12 +29,12 @@ const ScrollToTop = () => {
       variant="outline"
       size="icon"
       className={cn(
-        'fixed bottom-6 right-6 z-50 h-12 w-12 rounded-full',
-        'border-border/50 bg-card/90 backdrop-blur-sm',
+        'fixed right-6 bottom-6 z-50 h-12 w-12 rounded-full',
+        'border-border/50 bg-card/90 backdrop-blur-xs',
         'hover:border-primary hover:bg-primary hover:text-primary-foreground',
         'transition-all duration-300 ease-in-out',
         'shadow-lg hover:scale-110 hover:shadow-xl',
-        'focus:ring-2 focus:ring-primary focus:ring-offset-2',
+        'focus:ring-primary focus:ring-2 focus:ring-offset-2',
         isVisible
           ? 'pointer-events-auto translate-y-0 opacity-100'
           : 'pointer-events-none translate-y-4 opacity-0'

@@ -55,7 +55,7 @@ export function ArticleHeader({
       <header className={cn('space-y-4', className)}>
         <h1
           className={cn(
-            'text-2xl font-bold text-foreground md:text-3xl lg:text-4xl',
+            'text-foreground text-2xl font-bold md:text-3xl lg:text-4xl',
             'leading-tight tracking-tight',
             'break-keep' // Korean text wrapping
           )}
@@ -63,7 +63,7 @@ export function ArticleHeader({
           {title}
         </h1>
 
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="text-muted-foreground flex items-center gap-2 text-sm">
           <Fa icon={faCalendarAlt} className="text-xs" />
           <time dateTime={date}>{formattedDate}</time>
         </div>
@@ -74,8 +74,8 @@ export function ArticleHeader({
   return (
     <Card
       className={cn(
-        'border-border/50 bg-card/50 backdrop-blur-sm',
-        'transition-all duration-300 hover:border-border',
+        'border-border/50 bg-card/50 backdrop-blur-xs',
+        'hover:border-border transition-all duration-300',
         className
       )}
     >
@@ -83,7 +83,7 @@ export function ArticleHeader({
         {/* Article Title */}
         <h1
           className={cn(
-            'text-2xl font-bold text-foreground md:text-3xl lg:text-4xl',
+            'text-foreground text-2xl font-bold md:text-3xl lg:text-4xl',
             'mb-4 leading-tight tracking-tight',
             'break-keep' // Korean text wrapping
           )}
@@ -92,7 +92,7 @@ export function ArticleHeader({
         </h1>
 
         {/* Metadata Row */}
-        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-sm">
           {/* Date */}
           <div className="flex items-center gap-2">
             <Fa icon={faCalendarAlt} className="text-primary/70 text-xs" />
@@ -107,7 +107,7 @@ export function ArticleHeader({
                 <Fa icon={faFolder} className="text-xs text-blue-500/70" />
                 <Link
                   href={`/?category=${encodeURIComponent(category)}`}
-                  className="transition-colors duration-200 hover:text-primary"
+                  className="hover:text-primary transition-colors duration-200"
                 >
                   {category}
                 </Link>
@@ -152,7 +152,7 @@ export function ArticleHeader({
         {/* Tags */}
         {tags.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Fa icon={faTag} className="text-xs text-muted-foreground" />
+            <Fa icon={faTag} className="text-muted-foreground text-xs" />
             <div className="flex flex-wrap gap-1">
               {tags.map(tag => (
                 <Link key={tag} href={`/tags/${encodeURIComponent(tag)}`}>
@@ -203,7 +203,7 @@ export function ArticleMeta({
   return (
     <div
       className={cn(
-        'flex items-center gap-2 text-xs text-muted-foreground',
+        'text-muted-foreground flex items-center gap-2 text-xs',
         'flex-wrap',
         className
       )}

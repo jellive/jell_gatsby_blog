@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import type React from 'react'
 import { cn } from '@/lib/utils'
 import type { Project } from '@/lib/projects'
 import { categoryLabel, statusLabel } from '@/lib/projects'
@@ -21,7 +21,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, className }) => {
   return (
     <div
       className={cn(
-        'border-border/50 flex h-full flex-col rounded-lg border bg-card p-5',
+        'border-border/50 bg-card flex h-full flex-col rounded-lg border p-5',
         'hover:border-primary/40 transition-all duration-200 hover:shadow-md',
         className
       )}
@@ -29,16 +29,16 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, className }) => {
       {/* Header */}
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="truncate text-base font-semibold text-foreground">
+          <h3 className="text-foreground truncate text-base font-semibold">
             {project.name}
           </h3>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-muted-foreground text-xs">
             {categoryLabel[project.category]}
           </span>
         </div>
         <span
           className={cn(
-            'flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
+            'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
             statusColor[project.status]
           )}
         >
@@ -47,7 +47,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, className }) => {
       </div>
 
       {/* Description */}
-      <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground">
+      <p className="text-muted-foreground mb-4 flex-1 text-sm leading-relaxed">
         {project.description}
       </p>
 
@@ -56,7 +56,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, className }) => {
         {project.tech.map(t => (
           <span
             key={t}
-            className="rounded-md bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
+            className="bg-secondary text-secondary-foreground rounded-md px-2 py-0.5 text-xs"
           >
             {t}
           </span>
@@ -71,7 +71,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, className }) => {
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary hover:underline"
+              className="text-primary text-xs hover:underline"
             >
               사이트 방문 →
             </a>
@@ -81,7 +81,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, className }) => {
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
+              className="text-muted-foreground hover:text-foreground text-xs transition-colors hover:underline"
             >
               GitHub
             </a>

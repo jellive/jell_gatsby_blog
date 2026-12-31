@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import type React from 'react'
+import { useState, useEffect } from 'react'
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome'
 import { faSun, faMoon } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/button'
@@ -168,7 +169,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
 
       {/* System indicator */}
       {theme === 'system' && (
-        <div className="absolute right-0.5 top-0.5">
+        <div className="absolute top-0.5 right-0.5">
           <div
             className={cn(
               'h-1.5 w-1.5 rounded-full bg-green-500',

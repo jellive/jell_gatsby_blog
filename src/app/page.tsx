@@ -12,10 +12,10 @@ export default async function Home() {
       <main className="min-h-screen pt-8 md:pt-12">
         {/* Desktop Layout: Side-by-side Bio and Content */}
         <div className="hidden lg:block">
-          <div className="mx-auto max-w-[75vw] px-content">
+          <div className="px-content mx-auto max-w-[75vw]">
             <div className="flex min-h-screen gap-12">
               {/* Bio Sidebar (300px) */}
-              <aside className="w-[300px] flex-shrink-0">
+              <aside className="w-[300px] shrink-0">
                 <div className="sticky top-[calc(var(--header-height)+var(--space-8))]">
                   <Bio />
                 </div>
@@ -31,7 +31,7 @@ export default async function Home() {
 
         {/* Mobile Layout: Stacked Bio and Content */}
         <div className="block lg:hidden">
-          <div className="mx-auto max-w-container px-content">
+          <div className="max-w-container px-content mx-auto">
             {/* Mobile Bio */}
             <div className="py-6">
               <Bio />

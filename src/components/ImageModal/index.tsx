@@ -159,7 +159,7 @@ export default function ImageModal({
         className={cn(
           'h-auto max-h-[95vh] w-auto max-w-[95vw] p-0',
           'border-border/50 bg-background/95 backdrop-blur-md',
-          'focus:outline-none'
+          'focus:outline-hidden'
         )}
         aria-describedby={undefined}
       >
@@ -179,9 +179,9 @@ export default function ImageModal({
               onClick={handlePrevious}
               disabled={currentIndex === 0}
               className={cn(
-                'absolute left-4 top-1/2 z-50 -translate-y-1/2',
-                'bg-background/80 h-10 w-10 rounded-full backdrop-blur-sm',
-                'border-border/50 border hover:bg-background',
+                'absolute top-1/2 left-4 z-50 -translate-y-1/2',
+                'bg-background/80 h-10 w-10 rounded-full backdrop-blur-xs',
+                'border-border/50 hover:bg-background border',
                 'disabled:cursor-not-allowed disabled:opacity-30'
               )}
               aria-label="이전 이미지"
@@ -195,9 +195,9 @@ export default function ImageModal({
               onClick={handleNext}
               disabled={currentIndex === images.length - 1}
               className={cn(
-                'absolute right-4 top-1/2 z-50 -translate-y-1/2',
-                'bg-background/80 h-10 w-10 rounded-full backdrop-blur-sm',
-                'border-border/50 border hover:bg-background',
+                'absolute top-1/2 right-4 z-50 -translate-y-1/2',
+                'bg-background/80 h-10 w-10 rounded-full backdrop-blur-xs',
+                'border-border/50 hover:bg-background border',
                 'disabled:cursor-not-allowed disabled:opacity-30'
               )}
               aria-label="다음 이미지"
@@ -210,7 +210,7 @@ export default function ImageModal({
         {/* Toolbar */}
         <div
           className={cn(
-            'absolute left-4 right-4 top-4 z-50',
+            'absolute top-4 right-4 left-4 z-50',
             'flex items-center justify-between gap-2'
           )}
         >
@@ -218,7 +218,7 @@ export default function ImageModal({
           {hasMultipleImages && (
             <Badge
               variant="secondary"
-              className="bg-background/80 border-border/50 border backdrop-blur-sm"
+              className="bg-background/80 border-border/50 border backdrop-blur-xs"
             >
               {currentIndex + 1} / {images.length}
             </Badge>
@@ -233,8 +233,8 @@ export default function ImageModal({
               size="icon"
               onClick={() => setShowInfo(prev => !prev)}
               className={cn(
-                'bg-background/80 h-9 w-9 rounded-full backdrop-blur-sm',
-                'border-border/50 border hover:bg-background',
+                'bg-background/80 h-9 w-9 rounded-full backdrop-blur-xs',
+                'border-border/50 hover:bg-background border',
                 showInfo && 'bg-primary text-primary-foreground'
               )}
               aria-label="이미지 정보 표시"
@@ -248,8 +248,8 @@ export default function ImageModal({
               size="icon"
               onClick={() => setIsZoomed(prev => !prev)}
               className={cn(
-                'bg-background/80 h-9 w-9 rounded-full backdrop-blur-sm',
-                'border-border/50 border hover:bg-background'
+                'bg-background/80 h-9 w-9 rounded-full backdrop-blur-xs',
+                'border-border/50 hover:bg-background border'
               )}
               aria-label={isZoomed ? '축소' : '확대'}
               title={isZoomed ? '축소 (Z)' : '확대 (Z)'}
@@ -262,8 +262,8 @@ export default function ImageModal({
               size="icon"
               onClick={handleShare}
               className={cn(
-                'bg-background/80 h-9 w-9 rounded-full backdrop-blur-sm',
-                'border-border/50 border hover:bg-background'
+                'bg-background/80 h-9 w-9 rounded-full backdrop-blur-xs',
+                'border-border/50 hover:bg-background border'
               )}
               aria-label="이미지 공유"
               title="이미지 공유"
@@ -276,8 +276,8 @@ export default function ImageModal({
               size="icon"
               onClick={handleDownload}
               className={cn(
-                'bg-background/80 h-9 w-9 rounded-full backdrop-blur-sm',
-                'border-border/50 border hover:bg-background'
+                'bg-background/80 h-9 w-9 rounded-full backdrop-blur-xs',
+                'border-border/50 hover:bg-background border'
               )}
               aria-label="이미지 다운로드"
               title="이미지 다운로드"
@@ -297,7 +297,7 @@ export default function ImageModal({
         >
           {!imageLoaded && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
+              <div className="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
             </div>
           )}
 
@@ -322,12 +322,12 @@ export default function ImageModal({
         {showInfo && (currentImage.alt || currentImage.caption) && (
           <div
             className={cn(
-              'absolute bottom-4 left-4 right-4 z-50',
+              'absolute right-4 bottom-4 left-4 z-50',
               'bg-background/90 border-border/50 rounded-lg border p-4 backdrop-blur-md'
             )}
           >
             {currentImage.alt && (
-              <h3 className="mb-2 font-medium text-foreground">
+              <h3 className="text-foreground mb-2 font-medium">
                 {currentImage.alt}
               </h3>
             )}
@@ -336,7 +336,7 @@ export default function ImageModal({
               currentImage.caption !== currentImage.alt && (
                 <>
                   <Separator className="my-2" />
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-muted-foreground text-sm">
                     {currentImage.caption}
                   </p>
                 </>
@@ -345,7 +345,7 @@ export default function ImageModal({
             {(currentImage.width || currentImage.height) && (
               <>
                 <Separator className="my-2" />
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="text-muted-foreground flex items-center gap-2 text-xs">
                   <Fa icon={faEye} className="text-[10px]" />
                   <span>
                     {currentImage.width && currentImage.height
@@ -362,7 +362,7 @@ export default function ImageModal({
         <div
           className={cn(
             'absolute bottom-4 left-1/2 z-40 -translate-x-1/2',
-            'bg-background/80 text-xs text-muted-foreground backdrop-blur-sm',
+            'bg-background/80 text-muted-foreground text-xs backdrop-blur-xs',
             'border-border/30 rounded-full border px-3 py-1.5',
             'opacity-60 transition-opacity duration-200 hover:opacity-100'
           )}
