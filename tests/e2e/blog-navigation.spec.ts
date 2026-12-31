@@ -169,6 +169,27 @@ test.describe('Blog Navigation', () => {
     await expect.poll(background).toBe(lightBackground)
   })
 
+  test('an ad placed past the right edge does not make the page scroll sideways', async ({
+    page,
+  }) => {
+    await openPage(page, '/')
+
+    // 애드센스 자동 광고는 body 바로 아래에 붙고, 가끔 화면 절반 밖에 놓인다
+    await page.evaluate(() => {
+      const ad = document.createElement('div')
+      ad.style.cssText = 'width:100vw;height:280px;margin-left:50vw'
+      document.body.append(ad)
+    })
+
+    await page.evaluate(() => window.scrollTo({ left: 200, top: 0 }))
+    expect(await page.evaluate(() => window.scrollX)).toBe(0)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      )
+    ).toBeLessThanOrEqual(0)
+  })
+
   test('back button returns to the page the reader came from', async ({
     page,
   }) => {

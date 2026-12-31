@@ -131,6 +131,13 @@
 }
 
 @layer base {
+  /* 자동 광고가 화면 밖에 놓여도 쪽이 옆으로 밀리지 않게 한다.
+   * body 에만 걸면 화면으로 넘어가 넘친 폭이 남는다. hidden 은 스크롤 상자를 만들어 쓰지 않는다. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background: var(--cloth);
     color: var(--ink);
