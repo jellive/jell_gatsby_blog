@@ -38,6 +38,8 @@ const nextConfig = {
   basePath: '',
   // Enable React strict mode
   reactStrictMode: true,
+  // removeConsole 은 node_modules 를 건너뛴다. 이 패키지는 꺼진 로거를 싣고 있다.
+  transpilePackages: ['@fortawesome/react-fontawesome'],
   // Performance optimizations
   compiler: {
     removeConsole:
