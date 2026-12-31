@@ -1,12 +1,12 @@
 # Jell Blog
 
-> 개발자 기술 블로그 — Next.js 15 기반 Markdown 정적 블로그
-> Personal developer blog built with Next.js 15, Markdown-driven with full SSG
+> 개발자 기술 블로그 — Next.js 16 기반 Markdown 정적 블로그
+> Personal developer blog built with Next.js 16, Markdown-driven with full SSG
 
 [![Build](https://github.com/jellive/jell_gatsby_blog/actions/workflows/ci.yml/badge.svg)](https://github.com/jellive/jell_gatsby_blog/actions/workflows/ci.yml)
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript)](https://www.typescriptlang.org)
 [![Netlify](https://img.shields.io/badge/Netlify-deployed-00C7B7?logo=netlify)](https://blog.jell.kr)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -25,7 +25,7 @@ graph TB
         PRISM["rehype-prism-plus<br/>Syntax highlighting"]
     end
 
-    subgraph App["Next.js 15 App Router"]
+    subgraph App["Next.js 16 App Router"]
         SSG["Static Site Generation<br/>generateStaticParams()"]
         PAGES["Pages<br/>/ · /posts · /tags · /search"]
         API["API Routes<br/>/api/rss · /api/search"]
@@ -34,11 +34,11 @@ graph TB
     end
 
     subgraph UI["UI Layer"]
-        COMP["React 18 Components<br/>shadcn/ui + Radix UI"]
-        THEME["Tailwind CSS 3<br/>Dark mode"]
+        COMP["React 19 Components<br/>shadcn/ui + Radix UI"]
+        THEME["Tailwind CSS 4<br/>Dark mode"]
         CMD["Command Palette<br/>cmdk"]
         MOBILE["Mobile Bottom Nav<br/>Responsive layout"]
-        SHARE["react-share<br/>Social sharing"]
+        SHARE["share-links<br/>Social sharing"]
     end
 
     subgraph Features["Features"]
@@ -79,32 +79,32 @@ flowchart LR
 
 ## Tech Stack
 
-![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
-![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss)
 ![Netlify](https://img.shields.io/badge/Netlify-deploy-00C7B7?logo=netlify)
 ![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright)
 
-| Category         | Technology                 | Notes                   |
-| ---------------- | -------------------------- | ----------------------- |
-| Framework        | Next.js 15 (App Router)    | SSG + ISR               |
-| React            | React 18                   | Server Components       |
-| Language         | TypeScript 5               | Strict mode             |
-| Styling          | Tailwind CSS 3 + shadcn/ui | Radix UI primitives     |
-| Markdown         | remark + rehype            | Full pipeline           |
-| Frontmatter      | gray-matter                | YAML metadata           |
-| Syntax highlight | rehype-prism-plus          | 200+ languages          |
-| Search           | cmdk + client-side         | Command palette         |
-| Comments         | Disqus                     | Per-post threads        |
-| Icons            | FontAwesome 6              | Brand + solid + regular |
-| Social           | react-share                | Multi-platform sharing  |
-| RSS              | Custom route               | `/rss` endpoint         |
-| Sitemap          | Next.js `sitemap.ts`       | Auto-generated          |
-| Testing (E2E)    | Playwright                 | Cross-browser           |
-| Testing (Unit)   | Jest + Testing Library     | Component tests         |
-| Deploy           | Netlify                    | Auto-deploy from main   |
-| Analytics        | web-vitals                 | Core Web Vitals         |
+| Category         | Technology                 | Notes                  |
+| ---------------- | -------------------------- | ---------------------- |
+| Framework        | Next.js 16 (App Router)    | SSG + ISR              |
+| React            | React 19                   | Server Components      |
+| Language         | TypeScript 6               | Strict mode            |
+| Styling          | Tailwind CSS 4 + shadcn/ui | Radix UI primitives    |
+| Markdown         | remark + rehype            | Full pipeline          |
+| Frontmatter      | gray-matter                | YAML metadata          |
+| Syntax highlight | rehype-prism-plus          | 200+ languages         |
+| Search           | cmdk + client-side         | Command palette        |
+| Comments         | Disqus                     | Per-post threads       |
+| Icons            | FontAwesome 7              | Brand + solid          |
+| Social           | plain share links          | Multi-platform sharing |
+| RSS              | Custom route               | `/rss` endpoint        |
+| Sitemap          | Next.js `sitemap.ts`       | Auto-generated         |
+| Testing (E2E)    | Playwright                 | Cross-browser          |
+| Testing (Unit)   | Jest + Testing Library     | Component tests        |
+| Deploy           | Netlify                    | Auto-deploy from main  |
+| Analytics        | web-vitals                 | Core Web Vitals        |
 
 ---
 
